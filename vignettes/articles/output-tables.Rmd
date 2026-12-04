@@ -1,0 +1,151 @@
+---
+title: "The output tables"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+This article describes the Excel file written by `build_tables()`, and shows
+how to use the estimates in R. It runs on the example shipped with the
+package: the extraction of one open-access article (Puvvula et al. 2026,
+*Environmental Research*, CC BY licence), in a review of organophosphate
+esters and autistic traits.
+
+## An example project
+
+```{r}
+library(papertab)
+
+project <- file.path(tempdir(), "example_review")
+create_review(
+  project,
+  article_list = system.file(
+    "extdata", "article_list_example.xlsx",
+    package = "papertab"
+  )
+)
+
+# The protocol and the extraction of one article, as written by
+# set_protocol() and by /extract in Claude Code
+file.copy(
+  system.file("extdata", "example_protocol.yml", package = "papertab"),
+  file.path(project, "protocol.yml")
+)
+file.copy(
+  system.file("extdata", "example_extraction.json", package = "papertab"),
+  file.path(project, "ai_results", "42019669.json")
+)
+```
+
+## Building the tables
+
+`build_tables()` must run inside the project (as when you open its `.Rproj`
+file):
+
+```{r}
+setwd(project)
+excel_file <- build_tables()
+```
+
+The list has 9 included articles but only one was extracted: the automatic
+checks say so, in red. The other alerts were written by the AI during the
+extraction.
+
+## The sheets
+
+```{r}
+readxl::excel_sheets(excel_file)
+```
+
+### `alerts`
+
+One row per alert: `pmid`, `study_id`, `found_by` (`automatic check` or
+`extraction`) and the `alert` itself. Read them before using the tables.
+
+### `summary`
+
+One row per article, grouped by `theme`. It describes the **whole** article,
+including what is not in the estimates table (mixture models, outcomes
+outside the protocol):
+
+```{r}
+summary_table <- readxl::read_excel(excel_file, "summary")
+names(summary_table)
+```
+
+Strengths and limitations come in two pairs of columns: as stated by the
+authors (`strengths_authors`, `limitations_authors`) and as appraised by the
+AI (`strengths_critical`, `limitations_critical`).
+
+### `estimates`
+
+One row per estimate, in long format. Only single-pollutant models and sums
+of metabolites are extracted: mixture effects (WQS, quantile g-computation,
+BKMR) and co-pollutant models are not.
+
+```{r}
+estimates <- readxl::read_excel(excel_file, "estimates")
+dplyr::glimpse(estimates)
+```
+
+The main columns:
+
+| Column | Meaning |
+|---|---|
+| `compound_std`, `compound_type` | Compound (standard abbreviation), `single` or `sum` |
+| `matrix`, `exposure_window`, `exposure_window_detail` | Where and when exposure was measured |
+| `subgroup`, `n` | `overall`, `female`, `male`…, and the N of that analysis |
+| `outcome_instrument`, `outcome_subscale`, `outcome_informant`, `outcome_age` | The outcome |
+| `outcome_direction` | `higher_is_worse` or `higher_is_better` |
+| `outcome_relevance` | `main` (the protocol's outcome), `related`, or `uncertain` (borderline, to decide) |
+| `effect_type` | `beta`, `OR`, `RR`… |
+| `estimate`, `ci_low`, `ci_high`, `ci_level`, `se`, `p_value` | Numbers as published, never recomputed |
+| `exposure_scale`, `exposure_scale_detail` | What "one unit" of exposure means: `ln`, `log2`, `log10`, `per_iqr`, `per_sd`, `categorical` (e.g. "T3 vs T1")… |
+| `model_type`, `is_main_model` | `crude`, `adjusted` or `sensitivity`; the authors' main model |
+| `source_location`, `source_file` | Where the value was found (e.g. "Table S8", `42019669_supp1.docx`) |
+
+Values keep their published scale: converting them to a common scale (for
+example from log2 to ln, or per IQR) is done in R, with the exposure
+distributions.
+
+### `exposure_distributions`
+
+One row per compound × matrix × window: `unit`, `lod`,
+`detection_frequency`, `median`, `p25`, `p75`, `p95`, `gm`, `gsd`, `mean`,
+`sd`, `min`, `max`, with their source.
+
+### `authors_to_contact`
+
+Estimates within the protocol that are only shown in figures (never read off
+a figure), with the corresponding author's e-mail.
+
+## Using the estimates in R
+
+For example, the main single-pollutant estimates in the whole sample:
+
+```{r}
+estimates |>
+  dplyr::filter(is_main_model, subgroup == "overall") |>
+  dplyr::select(
+    study_id, compound_std, exposure_window, outcome_informant,
+    estimate, ci_low, ci_high, exposure_scale
+  ) |>
+  head(8)
+```
+
+A per-doubling (log2) estimate becomes a per-ln-unit estimate by dividing it
+by `log(2)`; the standard error of a symmetric 95% CI is
+`(ci_high - ci_low) / (2 * qnorm(0.975))`:
+
+```{r}
+estimates |>
+  dplyr::filter(exposure_scale == "log2") |>
+  dplyr::mutate(
+    se_from_ci = (ci_high - ci_low) / (2 * qnorm(0.975)),
+    estimate_per_ln = estimate / log(2),
+    se_per_ln = se_from_ci / log(2)
+  ) |>
+  dplyr::select(compound_std, estimate, estimate_per_ln, se_per_ln) |>
+  head(4)
+```

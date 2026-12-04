@@ -1,0 +1,53 @@
+Package: papertab
+Title: AI-Assisted Data Extraction for Literature Reviews in Epidemiology
+Version: 0.1.0
+Authors@R:
+    person("Matthieu", "Rolland", , "mjrolland@users.noreply.github.com",
+           role = c("aut", "cre"))
+Description: Turns a list of publications (PubMed export) into the tables of
+    a literature review in environmental epidemiology: a summary of the
+    studies, a long table of effect estimates ready for meta-analysis, the
+    exposure distributions needed to convert estimates to a common scale,
+    and a list of authors to contact. Full texts and supplements are fetched
+    from open sources (Europe PMC, NCBI PMC, Unpaywall), files downloaded by
+    hand are recognised and renamed, the extraction is done by an AI model
+    (Claude Code) following versioned instructions and a JSON schema, and
+    the results are assembled and checked automatically.
+License: MIT + file LICENSE
+URL: https://mjrolland.github.io/papertab/,
+    https://github.com/mjrolland/papertab
+BugReports: https://github.com/mjrolland/papertab/issues
+Depends:
+    R (>= 4.2)
+Imports:
+    cli,
+    dplyr,
+    fs,
+    httr2,
+    jsonlite,
+    jsonvalidate,
+    openxlsx2,
+    pdftools,
+    purrr (>= 1.0.0),
+    readr,
+    readxl,
+    rlang,
+    rprojroot,
+    stats,
+    stringi,
+    stringr,
+    utils,
+    xml2,
+    yaml,
+    zip
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en-GB
+Roxygen: list(markdown = TRUE)
+VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.1

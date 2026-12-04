@@ -1,0 +1,24 @@
+# Full texts and supplements: copyrighted, never shared
+pdf/
+downloads/
+
+# Generated outputs
+outputs/
+to_fetch.xlsx
+
+# Personal settings (e-mail address)
+config_local.yml
+
+# R / Positron / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+.positron/
+
+# System and lock files
+.DS_Store
+Thumbs.db
+.~lock.*
+~$*

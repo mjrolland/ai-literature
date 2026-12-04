@@ -1,7 +1,0 @@
-# Project settings (versioned).
-# Personal settings (e-mail address for Unpaywall) go in config_local.yml,
-# created by 01_fetch_texts.R and never versioned.
-
-# Article list: PubMed export on a single sheet, with the added columns
-# "included" (yes / no) and "theme" (optional).
-article_list: data/articles_ope_test.xlsx

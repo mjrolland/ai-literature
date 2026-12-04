@@ -1,12 +1,12 @@
 # Status of the texts before extraction, and the report of what is missing.
 
-to_fetch_path <- function() here::here("to_fetch.xlsx")
+to_fetch_path <- function() project_path("to_fetch.xlsx")
 
 # Are supplements missing? ----------------------------------------------------
 # When the article's XML lists its supplements, their number is known. For a
 # PDF, the article text says whether supplementary material exists.
 
-supplement_mention <- str_c(
+supplement_mention <- paste0(
   "(?i)supplementary (data|material|information)|",
   "supplemental (data|material|information)|",
   "supporting information|appendix a\\b"
@@ -193,7 +193,7 @@ report_status <- function(status) {
 }
 
 # One refresh: import the downloads, convert the supplements, report.
-refresh_texts <- function(articles) {
+refresh_all_texts <- function(articles) {
   imported <- import_downloads(articles)
   report_import(imported)
 

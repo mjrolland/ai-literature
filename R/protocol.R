@@ -2,7 +2,7 @@
 # main outcome, which outcomes to extract), asked to the user and saved in
 # protocol.yml. The extraction instructions read this file.
 
-protocol_path <- function() here::here("protocol.yml")
+protocol_path <- function() project_path("protocol.yml")
 
 outcome_scopes <- c(
   main_outcome_only = "Only the main outcome (same construct, any instrument)",
@@ -56,6 +56,27 @@ ask_choice <- function(question, choices, current = NULL) {
 
 # Setting the protocol --------------------------------------------------------
 
+#' Step 2: set the review protocol
+#'
+#' Asks a few questions in the console (review title, exposure family, main
+#' outcome, which outcomes to extract) and saves the answers in
+#' `protocol.yml`, which the AI reads before extracting. A dated copy is kept
+#' in `outputs/` whenever the protocol changes. Run it again to change an
+#' answer: pressing Enter keeps the current one.
+#'
+#' Outcome scopes:
+#' * only the main outcome (same construct, any instrument); borderline
+#'   outcomes are extracted but flagged `uncertain`;
+#' * the main outcome and closely related outcomes (listed by you);
+#' * every outcome of a broad domain (e.g. neurodevelopment);
+#' * every outcome reported.
+#'
+#' @return The protocol, as a list (invisibly).
+#' @export
+#' @examples
+#' \dontrun{
+#' set_protocol()
+#' }
 set_protocol <- function() {
   if (!interactive()) {
     cli_abort("Run this script in RStudio or Positron: it asks questions.")
@@ -114,6 +135,21 @@ archive_protocol <- function() {
   invisible(archive_path)
 }
 
+#' Show the review protocol
+#'
+#' Prints the scope choices saved in `protocol.yml` by [set_protocol()].
+#'
+#' @param protocol The protocol, as a list. By default, read from
+#'   `protocol.yml`.
+#' @return Nothing; called for its console output.
+#' @export
+#' @examples
+#' show_protocol(list(
+#'   review_title = "Phthalates and IQ",
+#'   exposure_family = "phthalates",
+#'   main_outcome = "IQ",
+#'   outcome_scope = "main_outcome_only"
+#' ))
 show_protocol <- function(protocol = read_protocol()) {
   cli_h2("Protocol")
   cli_ul(c(

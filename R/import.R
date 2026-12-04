@@ -16,7 +16,7 @@
 #   4. its name shares a stem with a matched file
 #      ("...-mmc1.docx" goes with "...-main.pdf").
 
-downloads_dir <- function() here::here("downloads")
+downloads_dir <- function() project_path("downloads")
 imported_dir <- function() path(downloads_dir(), "imported")
 import_log_path <- function() path(texts_dir(), "import_log.csv")
 
@@ -25,7 +25,7 @@ project_files <- c("fetch_log.csv", "text_status.csv", "import_log.csv")
 
 # Standard names in pdf/: <PMID>.xml, <PMID>.pdf, <PMID>_supp1.docx, and the
 # converted copies <PMID>_supp1.docx.md or <PMID>_supp1.doc.pdf.
-standard_name <- str_c(
+standard_name <- paste0(
   "^[0-9]+",
   "([.](xml|pdf)|_supp[0-9]+(_[0-9]+)?[.][A-Za-z0-9]+([.](md|pdf))?)$"
 )
@@ -180,7 +180,7 @@ file_stem <- function(name) {
 
 # Article or supplement? ------------------------------------------------------
 
-supplement_name_hint <- str_c(
+supplement_name_hint <- paste0(
   "(?i)(mmc\\d|supp|(^|[-_ ])si([-_ .\\d]|$)|esm|moesm|appendix|",
   "additional|media-\\d)"
 )

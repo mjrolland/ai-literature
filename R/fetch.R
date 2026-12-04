@@ -105,7 +105,7 @@ lookup_pmcids_ncbi <- function(pmids) {
     httr2::req_url_query(
       ids = str_flatten(pmids, ","),
       format = "json",
-      tool = "ai-literature"
+      tool = "papertab"
     ) |>
     perform_safely()
   if (is.null(response)) {
@@ -180,7 +180,7 @@ xml_from_europepmc <- function(pmcid) {
 
 xml_from_ncbi <- function(pmcid) {
   pmc_number <- str_remove(pmcid, "^PMC")
-  query <- str_c("?db=pmc&tool=ai-literature&id=", pmc_number)
+  query <- str_c("?db=pmc&tool=papertab&id=", pmc_number)
   download_raw(str_c(ncbi_efetch_api, query))
 }
 
@@ -393,7 +393,7 @@ download_from_unpaywall <- function(doi, email, destination) {
 
 # Main loop -------------------------------------------------------------------
 
-fetch_texts <- function(articles, email) {
+fetch_all_texts <- function(articles, email) {
   dir_create(texts_dir())
   fetch_log <- read_fetch_log()
 

@@ -1,0 +1,44 @@
+url: https://mjrolland.github.io/papertab/
+
+template:
+  bootstrap: 5
+  bootswatch: flatly
+
+navbar:
+  structure:
+    left: [intro, articles, reference, news]
+    right: [search, github]
+
+articles:
+  - title: Using papertab
+    navbar: ~
+    contents:
+      - papertab
+      - articles/output-tables
+      - extraction
+
+reference:
+  - title: Create a review project
+    contents:
+      - create_review
+  - title: The steps of a review
+    desc: >
+      Called by the numbered scripts of a review project, in this order
+      (the extraction itself is done in Claude Code with /extract).
+    contents:
+      - fetch_texts
+      - refresh_texts
+      - set_protocol
+      - show_protocol
+      - build_tables
+  - title: Extraction checks
+    contents:
+      - validate_extractions
+      - pmids_to_extract
+  - title: Article lists
+    contents:
+      - read_article_list
+      - convert_old_list
+  - title: Package
+    contents:
+      - papertab-package

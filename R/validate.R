@@ -2,15 +2,25 @@
 # ai_instructions/schema.json, and runs a few simple checks on the values that
 # a schema cannot express (CI order, positive ratios).
 
-ai_results_dir <- function() here::here("ai_results")
+ai_results_dir <- function() project_path("ai_results")
 
-schema_path <- function() here::here("ai_instructions", "schema.json")
+schema_path <- function() project_path("ai_instructions", "schema.json")
 
 extraction_path <- function(pmid) {
   path(ai_results_dir(), str_c(pmid, ".json"))
 }
 
-# PMIDs that have a text in pdf/ but no extraction yet
+#' Articles still to extract
+#'
+#' Used by the `/extract` command of Claude Code to find the articles that
+#' have a full text in `pdf/` but no extraction in `ai_results/` yet.
+#'
+#' @return A character vector of PMIDs.
+#' @export
+#' @examples
+#' \dontrun{
+#' pmids_to_extract()
+#' }
 pmids_to_extract <- function() {
   extracted <- ai_results_dir() |>
     dir_ls(glob = "*.json") |>
@@ -67,8 +77,22 @@ estimate_problems <- function(estimate, i) {
   problems
 }
 
-# Validates the given PMIDs (all extractions by default) and reports in the
-# console. Returns TRUE when everything is valid.
+#' Check the extraction files
+#'
+#' Checks that each extraction (`ai_results/<PMID>.json`) is valid against
+#' the schema (`ai_instructions/schema.json`), and that every estimate lies
+#' inside its confidence interval and every ratio (OR, RR…) is positive.
+#' Used by the `/extract` command of Claude Code after each article.
+#'
+#' @param pmids PMIDs to check (`NULL`: every extraction of the project).
+#' @return `TRUE` when every file is valid, `FALSE` otherwise. Problems are
+#'   shown in the console.
+#' @export
+#' @examples
+#' \dontrun{
+#' validate_extractions()
+#' validate_extractions("42019669")
+#' }
 validate_extractions <- function(pmids = NULL) {
   files <- if (is.null(pmids)) {
     dir_ls(ai_results_dir(), glob = "*.json")

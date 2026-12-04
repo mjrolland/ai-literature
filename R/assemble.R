@@ -223,7 +223,7 @@ study_label <- function(pmid, extractions, articles) {
 
 # Building the Excel file -----------------------------------------------------
 
-build_tables <- function(articles) {
+assemble_tables <- function(articles) {
   extractions <- read_extractions()
   if (length(extractions) == 0) {
     cli_abort("No extraction found in {.file ai_results/}: run step 2.")

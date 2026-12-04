@@ -27,8 +27,22 @@ is_valid_doi <- function(doi) {
 
 # Reading the list ------------------------------------------------------------
 
-# Reads the article list and returns the included articles, with short
-# column names: pmid, title, first_author, year, pmcid, doi, theme.
+#' Read an article list
+#'
+#' Reads a PubMed export saved as an Excel file (single sheet), with an added
+#' `included` column (yes / no; oui / non, y / n, x, 1 also work) and an
+#' optional `theme` column that groups articles into sections in the summary.
+#'
+#' @param path Path of the Excel file.
+#' @return A tibble of the included articles, with short column names:
+#'   `pmid`, `title`, `first_author`, `year`, `pmcid`, `doi`, `theme`, plus
+#'   the other columns of the export.
+#' @export
+#' @examples
+#' list_path <- system.file("extdata", "article_list_example.xlsx",
+#'   package = "papertab"
+#' )
+#' read_article_list(list_path)
 read_article_list <- function(path) {
   if (!file_exists(path)) {
     cli_abort(c(
@@ -85,11 +99,29 @@ check_list_columns <- function(articles, path) {
 
 # Converting the old format ---------------------------------------------------
 
-# Old format: the full PubMed export on one sheet (`raw_sheet`), and the
-# selected articles on another (`selection_sheet`), in blocks separated by
-# empty rows; a block may start with a title row such as "ADHD".
-# New format: the full PubMed export, plus "included" and "theme" columns.
-# `blocks`: numbers of the blocks to mark as included (NULL = all blocks).
+#' Convert an article list from the old format
+#'
+#' Old format: the full PubMed export on one sheet, and the selected articles
+#' on another, in blocks separated by empty rows; a block may start with a
+#' title row (such as "ADHD"), which becomes the theme of its articles.
+#' New format (see [read_article_list()]): the full PubMed export on a single
+#' sheet, plus `included` and `theme` columns.
+#'
+#' @param path Path of the old Excel file.
+#' @param output_path Path of the new Excel file.
+#' @param raw_sheet Sheet holding the full PubMed export.
+#' @param selection_sheet Sheet holding the selected articles, in blocks.
+#' @param blocks Numbers of the blocks to mark as included (`NULL`: all).
+#' @return A list with the numbers of articles in total, included, added
+#'   (selected but missing from the export) and of blocks.
+#' @export
+#' @examples
+#' \dontrun{
+#' convert_old_list(
+#'   "data/old_list.xlsx", "data/articles.xlsx",
+#'   raw_sheet = 1, selection_sheet = 3, blocks = 1
+#' )
+#' }
 convert_old_list <- function(path, output_path,
                              raw_sheet = 1,
                              selection_sheet = 3,

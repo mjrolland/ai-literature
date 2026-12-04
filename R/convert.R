@@ -86,8 +86,8 @@ markdown_table <- function(rows) {
 # XPath queries. Word stores some text boxes twice (a modern version and an
 # "mc:Fallback" version): the fallback copy is skipped.
 not_in_fallback <- "not(ancestor::*[local-name()='Fallback'])"
-run_query <- str_c(".//w:r[", not_in_fallback, "]")
-run_piece_query <- str_c(
+run_query <- paste0(".//w:r[", not_in_fallback, "]")
+run_piece_query <- paste0(
   "./w:t | ./w:tab | ./w:br | ./w:noBreakHyphen | .//a:blip[",
   not_in_fallback, "]"
 )
