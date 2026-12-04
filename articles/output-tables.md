@@ -25,7 +25,7 @@ file.copy(
 # From the open project, init_review() takes the path relative to it
 setwd(project)
 init_review("docs/article_list_example.xlsx")
-#> ✔ Review project set up in /tmp/RtmpMGtd4w/example_review.
+#> ✔ Review project set up in /tmp/RtmpJbHqLX/example_review.
 #> ℹ Article list: docs/article_list_example.xlsx (9 included articles).
 #> Next:
 #> 1. In RStudio, work in the project (example_review.Rproj); in Positron, keep
@@ -108,7 +108,7 @@ excel_file <- build_tables()
 #> ── Wang X 2026 (PMID 42732694)
 #> ✖ No extraction for this article (no text in pdf/ yet?).
 #> ────────────────────────────────────────────────────────────────────────────────
-#> ✔ Tables written to /tmp/RtmpMGtd4w/example_review/outputs/review_tables_20261204-1425.xlsx.
+#> ✔ Tables written to /tmp/RtmpJbHqLX/example_review/outputs/review_tables_20261204-1451.xlsx.
 #> ℹ The same alerts are in the first sheet (alerts) of the file.
 ```
 

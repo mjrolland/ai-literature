@@ -9,7 +9,11 @@ will run scripts and read what they say in the console.
 1.  Install [R](https://cran.r-project.org/) and
     [RStudio](https://posit.co/download/rstudio-desktop/) (or Positron).
 2.  Install [Claude Code](https://claude.com/claude-code), the AI tool
-    that reads the articles. You need a Claude subscription.
+    that reads the articles. You need a Claude subscription (Pro or
+    Max); no API credits. The first time you type `claude` in a
+    terminal, it asks you to log in: choose your Claude account (not an
+    API key), then sign in in the browser page that opens. This is done
+    once per computer.
 3.  Optional: install [LibreOffice](https://www.libreoffice.org/), to
     read supplements in old formats (`.doc`, `.ppt`).
 4.  In the R console, install papertab:
@@ -19,6 +23,9 @@ will run scripts and read what they say in the console.
 install.packages("pak")
 pak::pak("mjrolland/papertab")
 ```
+
+To update papertab later, run `pak::pak("mjrolland/papertab")` again,
+then restart R (*Session* \> *Restart R*) before using it.
 
 Never put `ANTHROPIC_API_KEY` in your environment variables
 (`.Renviron`, `.bashrc`…): Claude Code would then bill the API instead
@@ -118,12 +125,20 @@ are still extracted, but flagged `uncertain` so that you decide.
 
 ## 6. Extract with Claude Code
 
-In RStudio or Positron, open the **Terminal** tab (not the Console) and
-type:
+This is the only step that is not an R script. Do not skip it:
+`04_build_tables.R` needs its results.
+
+In RStudio or Positron, open the **Terminal** tab (not the Console). It
+opens in the project folder: Claude Code must start there, otherwise the
+`/extract` command does not exist. Type:
 
     claude
 
-Once Claude Code has started, type:
+The first time, log in with your Claude account (see step 0). To check
+that Claude Code uses your subscription and not an API key, type
+`/status`.
+
+Then type:
 
     /extract
 

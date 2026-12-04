@@ -62,7 +62,7 @@ file.copy(
 
 # In practice, run from the open project: init_review("docs/...")
 init_review("docs/article_list_example.xlsx", path = project)
-#> ✔ Review project set up in /tmp/RtmpwBW3tM/my_review.
+#> ✔ Review project set up in /tmp/Rtmpab4oEi/my_review.
 #> ℹ Article list: docs/article_list_example.xlsx (9 included articles).
 #> Next:
 #> 1. In RStudio, work in the project (my_review.Rproj); in Positron, keep the

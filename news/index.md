@@ -1,5 +1,16 @@
 # Changelog
 
+## papertab 0.2.1
+
+- [`set_protocol()`](https://mjrolland.github.io/papertab/reference/set_protocol.md)
+  ends by saying how to run the extraction in Claude Code (Terminal tab,
+  `claude`, then `/extract`).
+- [`build_tables()`](https://mjrolland.github.io/papertab/reference/build_tables.md)
+  without any extraction now says how to run it.
+- The tutorial explains how to log in to Claude Code with a
+  subscription, how to check the account with `/status`, and to restart
+  R after an update.
+
 ## papertab 0.2.0
 
 - [`init_review()`](https://mjrolland.github.io/papertab/reference/init_review.md)
