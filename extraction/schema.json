@@ -1,0 +1,321 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Extraction of one article",
+  "description": "Everything extracted from one article and its supplements. Read extraction/instructions.md for the meaning of each field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "extraction",
+    "study",
+    "estimates",
+    "exposure_distributions",
+    "authors_to_contact"
+  ],
+  "definitions": {
+    "text": {"type": ["string", "null"]},
+    "number": {"type": ["number", "null"]},
+    "integer": {"type": ["integer", "null"]},
+    "exposure_window": {
+      "type": "string",
+      "enum": [
+        "preconception",
+        "pregnancy",
+        "birth",
+        "infancy",
+        "childhood",
+        "adolescence",
+        "adulthood",
+        "cumulative",
+        "other"
+      ]
+    }
+  },
+  "properties": {
+    "extraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid",
+        "files_read",
+        "extracted_by",
+        "date",
+        "protocol_updated",
+        "comments"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "files_read": {
+          "type": "array",
+          "items": {"type": "string"},
+          "minItems": 1
+        },
+        "extracted_by": {"type": "string"},
+        "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "protocol_updated": {"$ref": "#/definitions/text"},
+        "comments": {"$ref": "#/definitions/text"}
+      }
+    },
+    "study": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "study_id",
+        "first_author",
+        "reference",
+        "year",
+        "doi",
+        "short_title",
+        "cohort",
+        "country",
+        "study_design",
+        "recruitment",
+        "sample_size",
+        "sample_size_detail",
+        "exposure_assessment",
+        "exposure_levels",
+        "outcome_assessment",
+        "outcome_age",
+        "statistical_analysis",
+        "adjustment_factors",
+        "dilution_correction",
+        "lod_handling",
+        "detection_frequencies",
+        "mixture_analyses",
+        "results",
+        "strengths_authors",
+        "limitations_authors",
+        "strengths_critical",
+        "limitations_critical",
+        "conclusion",
+        "corresponding_author",
+        "corresponding_email"
+      ],
+      "properties": {
+        "study_id": {"type": "string", "pattern": "^[A-Za-z-]+_[0-9]{4}[a-z]?$"},
+        "first_author": {"type": "string"},
+        "reference": {"type": "string"},
+        "year": {"type": "integer"},
+        "doi": {"$ref": "#/definitions/text"},
+        "short_title": {"type": "string"},
+        "cohort": {"$ref": "#/definitions/text"},
+        "country": {"$ref": "#/definitions/text"},
+        "study_design": {"type": "string"},
+        "recruitment": {"$ref": "#/definitions/text"},
+        "sample_size": {"$ref": "#/definitions/integer"},
+        "sample_size_detail": {"$ref": "#/definitions/text"},
+        "exposure_assessment": {"type": "string"},
+        "exposure_levels": {"$ref": "#/definitions/text"},
+        "outcome_assessment": {"type": "string"},
+        "outcome_age": {"$ref": "#/definitions/text"},
+        "statistical_analysis": {"type": "string"},
+        "adjustment_factors": {"$ref": "#/definitions/text"},
+        "dilution_correction": {"$ref": "#/definitions/text"},
+        "lod_handling": {"$ref": "#/definitions/text"},
+        "detection_frequencies": {"$ref": "#/definitions/text"},
+        "mixture_analyses": {"$ref": "#/definitions/text"},
+        "results": {"type": "string"},
+        "strengths_authors": {"$ref": "#/definitions/text"},
+        "limitations_authors": {"$ref": "#/definitions/text"},
+        "strengths_critical": {"$ref": "#/definitions/text"},
+        "limitations_critical": {"$ref": "#/definitions/text"},
+        "conclusion": {"type": "string"},
+        "corresponding_author": {"$ref": "#/definitions/text"},
+        "corresponding_email": {"$ref": "#/definitions/text"}
+      }
+    },
+    "estimates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "compound_reported",
+          "compound_std",
+          "compound_type",
+          "matrix",
+          "exposure_window",
+          "exposure_window_detail",
+          "subgroup",
+          "n",
+          "outcome_instrument",
+          "outcome_subscale",
+          "outcome_informant",
+          "outcome_metric",
+          "outcome_domain",
+          "outcome_age",
+          "outcome_direction",
+          "outcome_relevance",
+          "effect_type",
+          "estimate",
+          "ci_low",
+          "ci_high",
+          "ci_level",
+          "se",
+          "p_value",
+          "exposure_scale",
+          "exposure_scale_detail",
+          "model_type",
+          "is_main_model",
+          "covariates",
+          "dilution_correction",
+          "source_location",
+          "source_file",
+          "notes"
+        ],
+        "properties": {
+          "compound_reported": {"type": "string"},
+          "compound_std": {"type": "string"},
+          "compound_type": {"type": "string", "enum": ["single", "sum"]},
+          "matrix": {"type": "string"},
+          "exposure_window": {"$ref": "#/definitions/exposure_window"},
+          "exposure_window_detail": {"type": "string"},
+          "subgroup": {"type": "string"},
+          "n": {"$ref": "#/definitions/integer"},
+          "outcome_instrument": {"type": "string"},
+          "outcome_subscale": {"type": "string"},
+          "outcome_informant": {"$ref": "#/definitions/text"},
+          "outcome_metric": {"$ref": "#/definitions/text"},
+          "outcome_domain": {"type": "string"},
+          "outcome_age": {"$ref": "#/definitions/text"},
+          "outcome_direction": {
+            "type": "string",
+            "enum": ["higher_is_worse", "higher_is_better", "not_applicable"]
+          },
+          "outcome_relevance": {
+            "type": "string",
+            "enum": ["main", "related", "uncertain"]
+          },
+          "effect_type": {
+            "type": "string",
+            "enum": [
+              "beta",
+              "standardized_beta",
+              "percent_change",
+              "OR",
+              "RR",
+              "IRR",
+              "HR",
+              "PR",
+              "other"
+            ]
+          },
+          "estimate": {"type": "number"},
+          "ci_low": {"$ref": "#/definitions/number"},
+          "ci_high": {"$ref": "#/definitions/number"},
+          "ci_level": {"$ref": "#/definitions/number"},
+          "se": {"$ref": "#/definitions/number"},
+          "p_value": {"$ref": "#/definitions/number"},
+          "exposure_scale": {
+            "type": "string",
+            "enum": [
+              "linear",
+              "ln",
+              "log2",
+              "log10",
+              "per_iqr",
+              "per_sd",
+              "per_sd_ln",
+              "per_sd_log10",
+              "categorical",
+              "binary",
+              "other"
+            ]
+          },
+          "exposure_scale_detail": {"type": "string"},
+          "model_type": {
+            "type": "string",
+            "enum": ["crude", "adjusted", "sensitivity"]
+          },
+          "is_main_model": {"type": "boolean"},
+          "covariates": {"$ref": "#/definitions/text"},
+          "dilution_correction": {"$ref": "#/definitions/text"},
+          "source_location": {"type": "string"},
+          "source_file": {"type": "string"},
+          "notes": {"$ref": "#/definitions/text"}
+        }
+      }
+    },
+    "exposure_distributions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "compound_reported",
+          "compound_std",
+          "matrix",
+          "exposure_window",
+          "exposure_window_detail",
+          "n",
+          "unit",
+          "lod",
+          "detection_frequency",
+          "median",
+          "p25",
+          "p75",
+          "p95",
+          "gm",
+          "gsd",
+          "mean",
+          "sd",
+          "min",
+          "max",
+          "dilution_corrected",
+          "source_location",
+          "source_file",
+          "notes"
+        ],
+        "properties": {
+          "compound_reported": {"type": "string"},
+          "compound_std": {"type": "string"},
+          "matrix": {"type": "string"},
+          "exposure_window": {"$ref": "#/definitions/exposure_window"},
+          "exposure_window_detail": {"type": "string"},
+          "n": {"$ref": "#/definitions/integer"},
+          "unit": {"$ref": "#/definitions/text"},
+          "lod": {"$ref": "#/definitions/number"},
+          "detection_frequency": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "median": {"$ref": "#/definitions/number"},
+          "p25": {"$ref": "#/definitions/number"},
+          "p75": {"$ref": "#/definitions/number"},
+          "p95": {"$ref": "#/definitions/number"},
+          "gm": {"$ref": "#/definitions/number"},
+          "gsd": {"$ref": "#/definitions/number"},
+          "mean": {"$ref": "#/definitions/number"},
+          "sd": {"$ref": "#/definitions/number"},
+          "min": {"$ref": "#/definitions/number"},
+          "max": {"$ref": "#/definitions/number"},
+          "dilution_corrected": {"$ref": "#/definitions/text"},
+          "source_location": {"type": "string"},
+          "source_file": {"type": "string"},
+          "notes": {"$ref": "#/definitions/text"}
+        }
+      }
+    },
+    "authors_to_contact": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "corresponding_author",
+          "email",
+          "missing",
+          "figure",
+          "source_file"
+        ],
+        "properties": {
+          "corresponding_author": {"$ref": "#/definitions/text"},
+          "email": {"$ref": "#/definitions/text"},
+          "missing": {"type": "string"},
+          "figure": {"type": "string"},
+          "source_file": {"type": "string"}
+        }
+      }
+    }
+  }
+}

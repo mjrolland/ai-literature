@@ -3,7 +3,8 @@
 
 required_packages <- c(
   "cli", "dplyr", "fs", "here", "httr2", "openxlsx2", "pdftools", "purrr",
-  "readr", "readxl", "stringi", "stringr", "tibble", "xml2", "yaml", "zip"
+  "readr", "readxl", "stringi", "stringr", "tibble", "xml2", "yaml", "zip",
+  "jsonlite", "jsonvalidate"
 )
 
 is_installed <- vapply(

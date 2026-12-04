@@ -1,0 +1,100 @@
+# Checks that the extraction files (extractions/<PMID>.json) are valid
+# against extraction/schema.json, and runs a few simple checks on the values
+# that a schema cannot express (CI order, positive ratios).
+
+extractions_dir <- function() here::here("extractions")
+
+schema_path <- function() here::here("extraction", "schema.json")
+
+extraction_path <- function(pmid) {
+  path(extractions_dir(), str_c(pmid, ".json"))
+}
+
+# PMIDs that have a text in pdf/ but no extraction yet
+pmids_to_extract <- function() {
+  extracted <- extractions_dir() |>
+    dir_ls(glob = "*.json") |>
+    path_file() |>
+    path_ext_remove()
+  texts <- texts_dir() |>
+    dir_ls(regexp = "/[0-9]+[.](xml|pdf)$") |>
+    path_file() |>
+    path_ext_remove() |>
+    unique()
+  setdiff(texts, extracted)
+}
+
+make_validator <- function() {
+  jsonvalidate::json_validator(schema_path(), engine = "ajv")
+}
+
+# Returns a character vector of problems (empty when the file is fine).
+schema_problems <- function(file, validator) {
+  is_valid <- validator(file, verbose = TRUE, greedy = TRUE)
+  if (is_valid) {
+    return(character())
+  }
+  errors <- attr(is_valid, "errors")
+  str_c(errors$instancePath, " ", errors$message)
+}
+
+ratio_types <- c("OR", "RR", "IRR", "HR", "PR")
+
+value_problems <- function(file) {
+  estimates <- jsonlite::read_json(file)$estimates
+  if (length(estimates) == 0) {
+    return(character())
+  }
+  estimates |>
+    imap(\(estimate, i) estimate_problems(estimate, i)) |>
+    list_c() |>
+    as.character()
+}
+
+estimate_problems <- function(estimate, i) {
+  value <- estimate$estimate
+  low <- estimate$ci_low %||% NA
+  high <- estimate$ci_high %||% NA
+  problems <- character()
+  label <- str_glue("estimate {i} ({estimate$source_location})")
+  if (!is.na(low) && !is.na(high) && !(low <= value && value <= high)) {
+    problems <- c(problems, str_glue("{label}: not inside its CI"))
+  }
+  is_ratio <- estimate$effect_type %in% ratio_types
+  if (is_ratio && any(c(value, low, high) <= 0, na.rm = TRUE)) {
+    problems <- c(problems, str_glue("{label}: ratio not positive"))
+  }
+  problems
+}
+
+# Validates the given PMIDs (all extractions by default) and reports in the
+# console. Returns TRUE when everything is valid.
+validate_extractions <- function(pmids = NULL) {
+  files <- if (is.null(pmids)) {
+    dir_ls(extractions_dir(), glob = "*.json")
+  } else {
+    extraction_path(pmids)
+  }
+  validator <- make_validator()
+  results <- map_lgl(files, \(file) validate_file(file, validator))
+  all(results)
+}
+
+validate_file <- function(file, validator) {
+  name <- path_file(file)
+  if (!file_exists(file)) {
+    cli_alert_danger("{name}: file not found.")
+    return(FALSE)
+  }
+  problems <- schema_problems(file, validator)
+  if (length(problems) == 0) {
+    problems <- value_problems(file)
+  }
+  if (length(problems) == 0) {
+    cli_alert_success("{name}: valid.")
+    return(TRUE)
+  }
+  cli_alert_danger("{name}: {length(problems)} problem{?s}:")
+  cli_ul(head(problems, 30))
+  FALSE
+}

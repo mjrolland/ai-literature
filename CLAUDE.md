@@ -140,7 +140,7 @@ Au minimum :
 
 1. Structure du projet, `.gitignore`, README minimal. (fait)
 2. Conversion de la liste d'entrée et script de récupération (étape 1), testé sur les 9 articles. (fait)
-3. `extraction/schema.json` et `extraction/instructions.md`, puis extraction d'un seul article avec Claude Code et revue du résultat avec MR.
+3. `extraction/schema.json` et `extraction/instructions.md`, puis extraction d'un seul article avec Claude Code et revue du résultat avec MR. (en cours : protocole `03_set_protocol.R` / `protocol.yml`, schéma, consignes, commande `/extract` (`.claude/commands/extract.md`), validation `tools/validate_extraction.R` ; Puvvula 42019669 extrait, en attente de relecture par MR)
 4. Script d'assemblage et contrôles (étape 3).
 5. Extraction des 9 articles, comparaison avec une vérification manuelle sur quelques valeurs.
 6. Plus tard : fonction `ellmer` pour la phase API.

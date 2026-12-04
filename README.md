@@ -46,9 +46,22 @@ Then write the file name in `config.yml`, on the `article_list:` line.
 
 In `pdf/`, files are named `<PMID>.pdf` (or `.xml`) for the article and `<PMID>_supp1.docx`, `<PMID>_supp2.pdf`… for the supplements. `pdf/import_log.csv` records which original file became which.
 
+## Step 2: extraction
+
+1. **Set the review protocol.** Run `03_set_protocol.R` and answer the questions in the console: exposure family, main outcome, and which outcomes to extract. The answers are saved in `protocol.yml`, and a dated copy goes to `outputs/`. Run it again to change an answer.
+2. **Extract with Claude Code.** In the terminal of RStudio or Positron, in the project folder, type `claude` and, once it has started, type:
+
+   ```
+   /extract
+   ```
+
+   Claude reads `protocol.yml` and `extraction/instructions.md`, then processes every article in `pdf/` that has no extraction yet. It writes one file per article, `extractions/<PMID>.json`, and checks each one against `extraction/schema.json`. To process only some articles, type `/extract 42019669 38614325`.
+3. **Check by hand** what Claude lists as "to check first" at the end.
+
+To re-extract an article, delete its file in `extractions/` and run `/extract` again.
+
 ## Next steps
 
-- **Step 2: extraction** by the AI model (coming soon).
 - **Step 3: assembly** of the Excel file and quality checks (coming soon).
 
 ## What not to do
@@ -64,7 +77,8 @@ In `pdf/`, files are named `<PMID>.pdf` (or `.xml`) for the article and `<PMID>_
 | `data/` | Article lists (inputs) |
 | `downloads/` | Files downloaded by hand, as they are (not versioned) |
 | `pdf/` | Full texts and supplements, standard names (not versioned) |
-| `extraction/` | Instructions and schema for the AI model (step 2, coming soon) |
+| `extraction/` | Instructions and schema for the AI model (step 2) |
+| `protocol.yml` | Scope choices of the review (written by `03_set_protocol.R`) |
 | `extractions/` | One JSON file per extracted article (step 2) |
 | `outputs/` | Excel files, reports (not versioned) |
 | `R/` | Functions used by the scripts (`setup.R` loads everything) |
