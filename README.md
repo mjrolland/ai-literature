@@ -30,22 +30,21 @@ Then write the file name in `config.yml`, on the `article_list:` line.
 1. Run **`01_fetch_texts.R`**.
    - The first time, it asks for your e-mail address: Unpaywall, the service that finds open-access PDFs, requires one. It is saved in `config_local.yml`, which stays on your computer. Leave it empty to skip Unpaywall.
    - The script downloads everything that is open access (full texts and supplements) to the `pdf/` folder.
-   - It writes **`to_fetch.xlsx`** (at the project root): the list of what it could not download.
-2. Open `to_fetch.xlsx`. For each row:
-   - click the DOI link while logged in through your institution's access (or the PMC link when there is one);
-   - download what the `what_is_missing` column lists: the article as a PDF and/or its supplements (*Supplementary material*, *Appendix A*…);
-   - **rename** each file as shown in `files_to_add` and put it in the `pdf/` folder;
-   - once all the article's supplements are in `pdf/`, or if it has none, write `yes` in the `supplements_ok` column.
-3. Save and **close** `to_fetch.xlsx`, then run **`02_check_texts.R`**. It tells you what is still missing. Repeat until every article is ready.
+   - It writes **`to_fetch.xlsx`** (at the project root): what it could not download, with links.
+2. Open `to_fetch.xlsx` and download what the `what_is_missing` column lists (the article PDF and/or its supplements: *Supplementary data*, *Appendix A*…), logged in through your institution's access.
+   - **Do not rename anything**: drop the files as they are in the **`downloads/`** folder (or directly in `pdf/`).
+3. Run **`02_refresh_texts.R`**. It recognises each file, puts it in `pdf/` under its standard name, converts what needs converting, and updates `to_fetch.xlsx` with what is still missing.
+4. Repeat steps 2 and 3 as often as you like, until `to_fetch.xlsx` disappears (nothing left to fetch), or move on to the extraction knowing what is missing.
 
-### File names in `pdf/`
+### What the refresh does for you
 
-| File | Name |
-|---|---|
-| Article | `<PMID>.pdf` (for example `38614325.pdf`) |
-| Supplements | `<PMID>_supp1.pdf`, `<PMID>_supp2.xlsx`, `<PMID>_supp3.docx`…, numbered in the order of the publisher's website |
+- **Recognising files.** It finds the article from the file name (PMID, DOI code) or from the DOI or title on the first pages. Supplements without a title go with the article file that has the same name stem (`...-mmc1.docx` goes with `...-main.pdf`).
+- **Unrecognised files.** They stay in `downloads/` and are listed in `to_fetch.xlsx`. Put such a file in a folder named after the PMID (`downloads/38614325/`) and refresh.
+- **Originals.** Once imported, they are moved to `downloads/imported/`.
+- **Conversions.** Word and Excel supplements are converted to text (`<PMID>_supp1.docx.md`). Old formats (`.doc`, `.ppt`…) are converted to PDF if LibreOffice is installed.
+- **Missing supplements.** It knows they are missing when the article lists supplementary material but none is there.
 
-Keep the original file extension. Word and Excel supplements are automatically converted to text (`<PMID>_supp2.xlsx.md`) for the extraction. Old formats (`.doc`, `.ppt`) cannot be read: save them as PDF.
+In `pdf/`, files are named `<PMID>.pdf` (or `.xml`) for the article and `<PMID>_supp1.docx`, `<PMID>_supp2.pdf`… for the supplements. `pdf/import_log.csv` records which original file became which.
 
 ## Next steps
 
@@ -63,7 +62,8 @@ Keep the original file extension. Word and Excel supplements are automatically c
 | Folder or file | Contents |
 |---|---|
 | `data/` | Article lists (inputs) |
-| `pdf/` | Full texts and supplements (not versioned) |
+| `downloads/` | Files downloaded by hand, as they are (not versioned) |
+| `pdf/` | Full texts and supplements, standard names (not versioned) |
 | `extraction/` | Instructions and schema for the AI model (step 2, coming soon) |
 | `extractions/` | One JSON file per extracted article (step 2) |
 | `outputs/` | Excel files, reports (not versioned) |

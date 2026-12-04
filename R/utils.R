@@ -91,15 +91,24 @@ download_raw <- function(url, timeout = 120) {
 
 # Excel output ----------------------------------------------------------------
 
-# Writes a simple Excel table: bold header, readable column widths, first row
-# frozen. Columns listed in `link_columns` (web addresses) become clickable.
-write_excel <- function(data, path, sheet = "Sheet1",
-                        link_columns = character()) {
-  workbook <- openxlsx2::wb_workbook() |>
+# Writes simple Excel tables: bold header, readable column widths, first row
+# frozen. `sheets` is a named list of data frames, one per sheet. Columns
+# listed in `link_columns` (web addresses) become clickable.
+write_excel <- function(sheets, path, link_columns = character()) {
+  workbook <- openxlsx2::wb_workbook()
+  for (sheet in names(sheets)) {
+    workbook <- add_sheet(workbook, sheet, sheets[[sheet]], link_columns)
+  }
+  openxlsx2::wb_save(workbook, path, overwrite = TRUE)
+  invisible(path)
+}
+
+add_sheet <- function(workbook, sheet, data, link_columns) {
+  workbook <- workbook |>
     openxlsx2::wb_add_worksheet(sheet) |>
     openxlsx2::wb_add_data(x = data, na.strings = "")
 
-  for (column in link_columns) {
+  for (column in intersect(link_columns, names(data))) {
     col_index <- match(column, names(data))
     for (row_index in which(!is.na(data[[column]]))) {
       cell <- openxlsx2::wb_dims(x = data, rows = row_index, cols = col_index)
@@ -112,9 +121,7 @@ write_excel <- function(data, path, sheet = "Sheet1",
   workbook |>
     openxlsx2::wb_add_font(dims = header, bold = TRUE) |>
     openxlsx2::wb_set_col_widths(cols = seq_along(data), widths = "auto") |>
-    openxlsx2::wb_freeze_pane(first_row = TRUE) |>
-    openxlsx2::wb_save(path, overwrite = TRUE)
-  invisible(path)
+    openxlsx2::wb_freeze_pane(first_row = TRUE)
 }
 
 # Turns a cell into a clickable link (blue, underlined).

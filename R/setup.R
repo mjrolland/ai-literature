@@ -2,8 +2,8 @@
 # Every script starts with: source(here::here("R", "setup.R"))
 
 required_packages <- c(
-  "cli", "dplyr", "fs", "here", "httr2", "openxlsx2", "purrr", "readr",
-  "readxl", "stringr", "tibble", "xml2", "yaml", "zip"
+  "cli", "dplyr", "fs", "here", "httr2", "openxlsx2", "pdftools", "purrr",
+  "readr", "readxl", "stringi", "stringr", "tibble", "xml2", "yaml", "zip"
 )
 
 is_installed <- vapply(

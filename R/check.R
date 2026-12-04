@@ -1,63 +1,23 @@
-# Status of the texts before extraction, and the list of files to fetch by hand.
+# Status of the texts before extraction, and the report of what is missing.
 
 to_fetch_path <- function() here::here("to_fetch.xlsx")
 
-# Supplement confirmations ----------------------------------------------------
-# When the number of supplements is unknown (PDF downloaded by hand), the
-# student writes "yes" in the supplements_ok column of to_fetch.xlsx once all
-# supplements are in pdf/ (or the article has none). These confirmations are
-# saved in the fetch log, because a ready article leaves to_fetch.xlsx.
+# Are supplements missing? ----------------------------------------------------
+# When the article's XML lists its supplements, their number is known. For a
+# PDF, the article text says whether supplementary material exists.
 
-read_excel_confirmations <- function() {
-  if (!file_exists(to_fetch_path())) {
-    return(character())
-  }
-  to_fetch <- tryCatch(
-    readxl::read_excel(to_fetch_path(), col_types = "text"),
-    error = \(e) NULL
+supplement_mention <- str_c(
+  "(?i)supplementary (data|material|information)|",
+  "supplemental (data|material|information)|",
+  "supporting information|appendix a\\b"
+)
+
+mentions_supplements <- function(pdf_file) {
+  text <- tryCatch(
+    suppressMessages(pdftools::pdf_text(pdf_file)),
+    error = \(e) ""
   )
-  needed_columns <- c("pmid", "supplements_ok")
-  if (is.null(to_fetch) || !all(needed_columns %in% names(to_fetch))) {
-    return(character())
-  }
-  to_fetch |>
-    filter(is_yes(supplements_ok)) |>
-    pull(pmid)
-}
-
-update_confirmations <- function(fetch_log) {
-  confirmed_pmids <- union(
-    read_excel_confirmations(),
-    fetch_log |> filter(is_yes(supplements_ok)) |> pull(pmid)
-  )
-  fetch_log <- fetch_log |>
-    bind_rows(tibble(pmid = setdiff(confirmed_pmids, fetch_log$pmid))) |>
-    mutate(supplements_ok = if_else(pmid %in% confirmed_pmids, "yes", NA))
-  write_fetch_log(fetch_log)
-  fetch_log
-}
-
-# Status of each article ------------------------------------------------------
-
-# One row per included article: what is there, what is missing, and whether
-# the article is ready for extraction.
-text_status <- function(articles, supplements) {
-  fetch_log <- update_confirmations(read_fetch_log())
-
-  unreadable_files <- supplements |>
-    filter(status %in% c("unreadable", "failed")) |>
-    pull(file)
-
-  articles |>
-    pull(pmid) |>
-    map(\(article_pmid) {
-      article_status(
-        article = filter(articles, pmid == article_pmid),
-        log_entry = filter(fetch_log, pmid == article_pmid),
-        unreadable = str_subset(unreadable_files, str_c("^", article_pmid, "_"))
-      )
-    }) |>
-    list_rbind()
+  any(str_detect(text, supplement_mention))
 }
 
 # A value from the article's fetch log entry (NA if there is no entry).
@@ -65,171 +25,142 @@ log_value <- function(log_entry, column) {
   if (nrow(log_entry) == 1) log_entry[[column]] else NA_character_
 }
 
-article_status <- function(article, log_entry, unreadable) {
-  pmid <- article$pmid
+# What is missing for an article (character vector, empty if nothing).
+describe_missing <- function(pmid, log_entry, unreadable) {
   text_file <- main_text_file(pmid)
   present_files <- supplement_files(pmid)
-  is_confirmed <- is_yes(log_value(log_entry, "supplements_ok"))
+  missing <- character()
 
-  # The number of supplements is only known when the article's XML lists them
-  n_expected <- NA_integer_
-  if (!is.na(text_file) && file_extension(text_file) == "xml") {
+  if (is.na(text_file)) {
+    unpaywall_note <- log_value(log_entry, "note")
+    missing <- if (length(present_files) > 0) {
+      "Article PDF (supplements already there)"
+    } else {
+      "Article PDF and its supplements"
+    }
+    if (!is.na(unpaywall_note)) {
+      missing <- str_c(missing, " - Unpaywall: ", unpaywall_note)
+    }
+  } else if (file_extension(text_file) == "xml") {
+    # The XML lists the supplements: compare with what is there
     n_expected <- as.integer(log_value(log_entry, "n_supplements_expected"))
-  }
-  missing_numbers <- integer()
-  if (!is.na(n_expected)) {
-    present_numbers <- supplement_number(present_files)
-    missing_numbers <- setdiff(seq_len(n_expected), present_numbers)
-  }
-  original_names <- log_value(log_entry, "supplement_original_names") |>
-    coalesce("") |>
-    str_split_1(" ; ")
-
-  todo <- describe_missing(
-    pmid,
-    has_text = !is.na(text_file),
-    n_expected = n_expected,
-    missing_numbers = missing_numbers,
-    original_names = original_names,
-    is_confirmed = is_confirmed,
-    note = log_value(log_entry, "note")
-  )
-  if (length(unreadable) > 0) {
-    unreadable_message <- str_c(
-      "Unreadable format, save as PDF: ", str_flatten(unreadable, ", ")
+    missing_numbers <- setdiff(
+      seq_len(coalesce(n_expected, 0L)),
+      supplement_number(present_files)
     )
-    todo$missing <- c(todo$missing, unreadable_message)
+    if (length(missing_numbers) > 0) {
+      original_names <- log_value(log_entry, "supplement_original_names") |>
+        coalesce("") |>
+        str_split_1(" ; ")
+      missing <- str_c(
+        "Supplements: ",
+        str_flatten(original_names[missing_numbers], ", "),
+        " (or the publisher's supplementary files)"
+      )
+    }
+  } else if (length(present_files) == 0) {
+    pdf_file <- path(texts_dir(), text_file)
+    if (mentions_supplements(pdf_file)) {
+      missing <- "Supplements (the article mentions supplementary material)"
+    }
   }
 
-  tibble(
-    pmid = pmid,
-    first_author = article$first_author,
-    year = article$year,
-    title = article$title,
-    doi = article$doi,
-    pmcid = coalesce(log_value(log_entry, "pmcid"), article$pmcid),
-    theme = article$theme,
-    text_file = text_file,
-    text_source = log_value(log_entry, "text_source"),
-    n_supplements_expected = n_expected,
-    n_supplements_present = n_distinct(supplement_number(present_files)),
-    supplement_files = str_flatten(present_files, " ; "),
-    supplements_ok = if_else(is_confirmed, "yes", NA),
-    open_access_link = log_value(log_entry, "open_access_link"),
-    note = log_value(log_entry, "note"),
-    ready = length(todo$missing) == 0,
-    what_is_missing = str_flatten(todo$missing, " | "),
-    files_to_add = str_flatten(todo$files, " ; ")
-  )
+  if (length(unreadable) > 0) {
+    missing <- c(
+      missing,
+      str_c("Cannot read ", str_flatten(unreadable, ", "), ": save as PDF")
+    )
+  }
+  missing
 }
 
-# What is missing for an article, and the names to give to the files the
-# student downloads. Returns a list: missing, files.
-describe_missing <- function(pmid, has_text, n_expected, missing_numbers,
-                             original_names, is_confirmed, note) {
-  nothing_missing <- list(missing = character(), files = character())
-  any_supplement_names <- str_c(
-    pmid, "_supp1.<ext>, ", pmid, "_supp2.<ext>... ",
-    "(in the order of the publisher's website)"
-  )
+# Status of each article ------------------------------------------------------
 
-  if (!has_text) {
-    # The Unpaywall note says, for example, that a free version exists
-    unpaywall_note <- if (is.na(note)) "" else str_c(" (Unpaywall: ", note, ")")
-    return(list(
-      missing = str_c(
-        "Article (full-text PDF) and supplements: ",
-        "download from the publisher's website", unpaywall_note
-      ),
-      files = c(str_c(pmid, ".pdf"), any_supplement_names)
-    ))
-  }
+# One row per included article: what is there, what is missing, and whether
+# the article is ready for extraction.
+text_status <- function(articles, supplements) {
+  fetch_log <- read_fetch_log()
+  unreadable_files <- supplements |>
+    filter(status %in% c("unreadable", "failed")) |>
+    pull(file)
 
-  if (is_confirmed) {
-    return(nothing_missing)
-  }
+  articles |>
+    pull(pmid) |>
+    map(\(article_pmid) {
+      article <- filter(articles, pmid == article_pmid)
+      log_entry <- filter(fetch_log, pmid == article_pmid)
+      unreadable <- str_subset(unreadable_files, str_c("^", article_pmid, "_"))
+      missing <- describe_missing(article_pmid, log_entry, unreadable)
+      present_files <- supplement_files(article_pmid)
 
-  if (length(missing_numbers) > 0) {
-    original <- coalesce(original_names[missing_numbers], "")
-    is_known <- original != ""
-    supplement_labels <- if_else(
-      is_known,
-      str_c("supp", missing_numbers, " (", original, ")"),
-      str_c("supp", missing_numbers)
-    )
-    file_names <- if_else(
-      is_known,
-      str_c(
-        pmid, "_supp", missing_numbers, ".", file_extension(original),
-        " (original file: ", original, ")"
-      ),
-      str_c(pmid, "_supp", missing_numbers, ".<ext>")
-    )
-    return(list(
-      missing = str_c(
-        "Missing supplements: ", str_flatten(supplement_labels, ", ")
-      ),
-      files = file_names
-    ))
-  }
-
-  if (is.na(n_expected)) {
-    return(list(
-      missing = str_c(
-        "Supplements: check on the publisher's website whether there are ",
-        "any, add them, then write yes in supplements_ok"
-      ),
-      files = any_supplement_names
-    ))
-  }
-
-  nothing_missing
+      tibble(
+        pmid = article_pmid,
+        first_author = article$first_author,
+        year = article$year,
+        title = article$title,
+        doi = article$doi,
+        pmcid = coalesce(log_value(log_entry, "pmcid"), article$pmcid),
+        theme = article$theme,
+        text_file = main_text_file(article_pmid),
+        text_source = log_value(log_entry, "text_source"),
+        supplement_files = str_flatten(present_files, " ; "),
+        open_access_link = log_value(log_entry, "open_access_link"),
+        ready = length(missing) == 0,
+        what_is_missing = str_flatten(missing, " | ")
+      )
+    }) |>
+    list_rbind()
 }
 
 # Outputs ---------------------------------------------------------------------
 
-# Writes to_fetch.xlsx for the articles that are not ready, keeping the "yes"
-# already entered in supplements_ok. Deletes it when everything is ready.
-write_to_fetch_list <- function(status) {
-  not_ready <- filter(status, !ready)
-  if (nrow(not_ready) == 0) {
-    if (file_exists(to_fetch_path())) file_delete(to_fetch_path())
-    return(invisible(NULL))
-  }
-
-  to_fetch <- not_ready |>
+# Writes to_fetch.xlsx: the articles that are not ready, and the downloaded
+# files that could not be matched. Deletes it when there is nothing left.
+write_to_fetch_list <- function(status, imported) {
+  to_fetch <- status |>
+    filter(!ready) |>
     transmute(
       pmid,
       first_author,
       year,
-      title,
+      what_is_missing,
       doi_link = if_else(is_valid_doi(doi), str_c("https://doi.org/", doi), NA),
       # PMC page: supplements of author manuscripts (NIHMS) can be found there
       pmc_link = str_c("https://pmc.ncbi.nlm.nih.gov/articles/", pmcid, "/"),
       open_access_link,
-      what_is_missing,
-      files_to_add,
-      destination_folder = normalizePath(texts_dir(), winslash = "/"),
-      supplements_ok
+      title
     )
+  unknown_files <- tibble(file = character())
+  if (nrow(imported) > 0) {
+    unknown_files <- imported |>
+      filter(is.na(pmid)) |>
+      transmute(file = name, where = "downloads/")
+  }
 
+  if (nrow(to_fetch) == 0 && nrow(unknown_files) == 0) {
+    if (file_exists(to_fetch_path())) file_delete(to_fetch_path())
+    return(invisible(NULL))
+  }
+
+  sheets <- list(to_fetch = to_fetch)
+  if (nrow(unknown_files) > 0) {
+    sheets$unrecognised_files <- unknown_files
+  }
   tryCatch(
     write_excel(
-      to_fetch,
+      sheets,
       to_fetch_path(),
-      sheet = "to_fetch",
       link_columns = c("doi_link", "pmc_link", "open_access_link")
     ),
     error = \(e) {
-      cli_alert_danger("Could not write {.file to_fetch.xlsx}.")
-      cli_alert_info("Close it in Excel and run the script again.")
+      cli_alert_danger("Could not update {.file to_fetch.xlsx}.")
+      cli_alert_info("Close it in Excel or LibreOffice and refresh again.")
     }
   )
   invisible(to_fetch)
 }
 
-# Prints the summary and next steps, and writes pdf/text_status.csv (read by
-# step 2).
+# Prints the summary and writes pdf/text_status.csv (read by step 2).
 report_status <- function(status) {
   write_csv(status, path(texts_dir(), "text_status.csv"), na = "")
 
@@ -237,29 +168,37 @@ report_status <- function(status) {
   not_ready <- filter(status, !ready)
 
   cli_h2("Summary")
-  cli_text("{length(ready_pmids)} of {nrow(status)} articles ready.")
+  cli_text("{length(ready_pmids)} of {nrow(status)} articles complete.")
   if (length(ready_pmids) > 0) {
-    cli_alert_success("Ready: {ready_pmids}")
+    cli_alert_success("Complete: {ready_pmids}")
   }
   if (nrow(not_ready) == 0) {
-    cli_alert_success("All ready. Next step: extraction (see the README).")
+    cli_alert_success("Everything is there. Next step: extraction.")
     return(invisible(status))
   }
 
-  cli_alert_warning("To complete by hand ({nrow(not_ready)}):")
+  cli_alert_warning("Still missing ({nrow(not_ready)} article{?s}):")
   not_ready |>
     str_glue_data("{pmid} ({first_author}, {year}): {what_is_missing}") |>
     cli_ul()
 
   cli_h2("What to do now")
-  cli_ol(c(
-    "Open {.file to_fetch.xlsx} (at the project root).",
-    "For each row, open the DOI link through your institution's access.",
-    "Download what the {.field what_is_missing} column lists.",
-    "Rename each file as in {.field files_to_add}; put it in {.path pdf/}.",
-    "Once an article's supplements are all there, write {.val yes} in
-     {.field supplements_ok}; do the same if it has none.",
-    "Save and close {.file to_fetch.xlsx}, then run {.file 02_check_texts.R}."
+  cli_ul(c(
+    "Links are in {.file to_fetch.xlsx}. Download the files as they are
+     and drop them in {.path downloads/}, then run
+     {.file 02_refresh_texts.R}.",
+    "Or move on to the extraction: it will use what is there."
   ))
   invisible(status)
+}
+
+# One refresh: import the downloads, convert the supplements, report.
+refresh_texts <- function(articles) {
+  imported <- import_downloads(articles)
+  report_import(imported)
+
+  supplements <- prepare_supplements()
+  status <- text_status(articles, supplements)
+  write_to_fetch_list(status, imported)
+  report_status(status)
 }

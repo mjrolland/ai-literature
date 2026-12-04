@@ -9,6 +9,8 @@
 #      pdf/ folder: <PMID>.xml or <PMID>.pdf, <PMID>_supp1.<ext>...;
 #   3. converts Word and Excel supplements to text for the extraction;
 #   4. writes to_fetch.xlsx: what has to be downloaded by hand.
+# Then download those files as they are, drop them in downloads/ and run
+# 02_refresh_texts.R.
 #
 # It is safe to run again: files already in pdf/ are not downloaded again.
 
@@ -29,13 +31,10 @@ if (!nzchar(email)) {
   cli_alert_warning("No e-mail address: Unpaywall search skipped.")
 }
 
+# Files already downloaded by hand are imported first, so that the script
+# does not look for them online.
+import_downloads(articles) |>
+  report_import()
+
 fetch_texts(articles, email)
-
-cli_h2("Converting supplements (Word, Excel, zip)")
-supplements <- prepare_supplements()
-n_converted <- sum(supplements$status == "converted")
-cli_alert_info("{n_converted} supplement{?s} converted to text.")
-
-status <- text_status(articles, supplements)
-write_to_fetch_list(status)
-report_status(status)
+refresh_texts(articles)

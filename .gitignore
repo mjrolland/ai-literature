@@ -1,5 +1,6 @@
 # Full texts and supplements: copyrighted, never versioned
 pdf/
+downloads/
 
 # Generated outputs
 outputs/
@@ -21,3 +22,7 @@ to_fetch.xlsx
 # System
 .DS_Store
 Thumbs.db
+
+# Lock files of open office documents
+.~lock.*
+~$*

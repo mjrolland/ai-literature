@@ -26,7 +26,7 @@ fetch_log_path <- function() path(texts_dir(), "fetch_log.csv")
 fetch_log_columns <- c(
   "pmid", "pmcid", "text_source", "n_supplements_expected",
   "supplement_original_names", "supplement_source", "open_access_link",
-  "note", "date", "supplements_ok"
+  "note", "date"
 )
 
 read_fetch_log <- function() {
@@ -473,10 +473,8 @@ fetch_main_text <- function(article, email, entry) {
 fetch_listed_supplements <- function(article, entry) {
   pmid <- article$pmid
   xml_path <- path(texts_dir(), str_c(pmid, ".xml"))
+  # Without XML, the summary at the end says whether supplements are missing
   if (!file_exists(xml_path)) {
-    if (!is.na(main_text_file(pmid))) {
-      cli_alert_info("Supplements: to check on the publisher's website")
-    }
     return(entry)
   }
 

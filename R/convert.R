@@ -5,13 +5,53 @@
 # original: <PMID>_supp1.docx -> <PMID>_supp1.docx.md. Images inside a .docx
 # are extracted to <PMID>_supp1_figures/ (useful to spot estimates published
 # only as figures). Zip archives are unzipped to <PMID>_supp1_1.pdf,
-# <PMID>_supp1_2.xlsx... The original file remains the reference: the
-# conversion is only meant for reading.
+# <PMID>_supp1_2.xlsx... Other office formats (.doc, .ppt...) are converted
+# to PDF with LibreOffice when it is installed: <PMID>_supp1.doc.pdf.
+# The original file remains the reference: the conversion is only meant for
+# reading.
 
 readable_formats <- c(
   "pdf", "xml", "csv", "tsv", "txt", "md", "png", "jpg", "jpeg", "gif"
 )
 convertible_formats <- c("docx", "xlsx", "xls")
+office_formats <- c("doc", "rtf", "odt", "ppt", "pptx", "odp", "ods", "wpd")
+
+# LibreOffice ------------------------------------------------------------------
+
+# Path to the LibreOffice program, or NA if it is not installed.
+find_libreoffice <- function() {
+  candidates <- c(
+    Sys.which("soffice"),
+    "C:/Program Files/LibreOffice/program/soffice.exe",
+    "C:/Program Files (x86)/LibreOffice/program/soffice.exe",
+    "/Applications/LibreOffice.app/Contents/MacOS/soffice"
+  )
+  candidates[nzchar(candidates) & file_exists(candidates)] |>
+    unname() |>
+    first(default = NA_character_)
+}
+
+# Converts an office file to PDF. A separate LibreOffice profile is used, so
+# that the conversion also works while LibreOffice is open.
+office_to_pdf <- function(office_path, output_path) {
+  libreoffice <- find_libreoffice()
+  output_dir <- dir_create(file_temp("office_"))
+  on.exit(dir_delete(output_dir))
+  profile <- str_c("-env:UserInstallation=file:///", output_dir, "/profile")
+
+  system2(
+    libreoffice,
+    c(profile, "--headless", "--convert-to", "pdf",
+      "--outdir", shQuote(output_dir), shQuote(office_path)),
+    stdout = FALSE, stderr = FALSE
+  )
+  pdf_name <- str_c(path_ext_remove(path_file(office_path)), ".pdf")
+  converted <- path(output_dir, pdf_name)
+  if (!file_exists(converted)) {
+    stop("LibreOffice could not convert the file.")
+  }
+  file_move(converted, output_path)
+}
 
 # Markdown tables -------------------------------------------------------------
 
@@ -270,16 +310,21 @@ convert_supplement <- function(supplement_path) {
   if (extension == "zip") {
     return("unzipped")
   }
-  if (!extension %in% convertible_formats) {
+
+  # Which conversion, and to which file
+  if (extension %in% convertible_formats) {
+    output_path <- str_c(supplement_path, ".md")
+    convert <- if (extension == "docx") docx_to_markdown else excel_to_markdown
+  } else if (extension %in% office_formats && !is.na(find_libreoffice())) {
+    output_path <- str_c(supplement_path, ".pdf")
+    convert <- office_to_pdf
+  } else {
     return("unreadable")
   }
 
-  output_path <- str_c(supplement_path, ".md")
   if (file_exists(output_path) && is_newer(output_path, supplement_path)) {
     return("converted")
   }
-
-  convert <- if (extension == "docx") docx_to_markdown else excel_to_markdown
   tryCatch(
     {
       convert(supplement_path, output_path)

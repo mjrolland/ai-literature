@@ -117,7 +117,7 @@ convert_old_list <- function(path, output_path,
     # Included articles first, in the order of the selection sheet
     arrange(included != "yes", match(PMID, selection$PMID))
 
-  write_excel(article_list, output_path, sheet = "articles")
+  write_excel(list(articles = article_list), output_path)
 
   list(
     n_total = nrow(article_list),
