@@ -130,6 +130,13 @@ report_next_extraction <- function() {
     "Type {.code /extract} and press Enter.",
     "When it is done, run {.file 04_build_tables.R}."
   ))
+  install_help <- paste0(
+    "https://mjrolland.github.io/papertab/articles/papertab.html",
+    "#installing-claude-code"
+  )
+  cli_alert_info(
+    "{.code claude} not recognized? Install Claude Code: {.url {install_help}}"
+  )
 }
 
 # Saves a dated copy of protocol.yml in outputs/, to keep track of the
