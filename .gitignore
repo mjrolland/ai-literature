@@ -1,0 +1,17 @@
+# Textes intégraux et suppléments : soumis au droit d'auteur, jamais versionnés
+pdf/
+
+# Sorties générées
+outputs/
+
+# R / Positron / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+.positron/
+
+# Système
+.DS_Store
+Thumbs.db
