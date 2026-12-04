@@ -21,7 +21,7 @@
 #' @export
 #' @examples
 #' \dontrun{
-#' # In a review project (see create_review()):
+#' # In a review project (see init_review()):
 #' fetch_texts()
 #' }
 fetch_texts <- function() {

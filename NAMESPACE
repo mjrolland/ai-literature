@@ -2,8 +2,8 @@
 
 export(build_tables)
 export(convert_old_list)
-export(create_review)
 export(fetch_texts)
+export(init_review)
 export(pmids_to_extract)
 export(read_article_list)
 export(refresh_texts)

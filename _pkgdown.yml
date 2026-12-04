@@ -20,7 +20,7 @@ articles:
 reference:
   - title: Create a review project
     contents:
-      - create_review
+      - init_review
   - title: The steps of a review
     desc: >
       Called by the numbered scripts of a review project, in this order

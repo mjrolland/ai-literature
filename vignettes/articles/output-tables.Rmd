@@ -17,14 +17,17 @@ esters and autistic traits.
 ```{r}
 library(papertab)
 
+# A project folder with the article list in docs/, as a user would make it
 project <- file.path(tempdir(), "example_review")
-create_review(
-  project,
-  article_list = system.file(
-    "extdata", "article_list_example.xlsx",
-    package = "papertab"
-  )
+dir.create(file.path(project, "docs"), recursive = TRUE)
+file.copy(
+  system.file("extdata", "article_list_example.xlsx", package = "papertab"),
+  file.path(project, "docs")
 )
+
+# From the open project, init_review() takes the path relative to it
+setwd(project)
+init_review("docs/article_list_example.xlsx")
 
 # The protocol and the extraction of one article, as written by
 # set_protocol() and by /extract in Claude Code
@@ -40,8 +43,8 @@ file.copy(
 
 ## Building the tables
 
-`build_tables()` must run inside the project (as when you open its `.Rproj`
-file):
+`build_tables()` must run inside the project (as when the project is open in
+Positron or RStudio):
 
 ```{r}
 setwd(project)

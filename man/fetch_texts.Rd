@@ -26,7 +26,7 @@ Files already downloaded by hand into \verb{downloads/} are imported first
 }
 \examples{
 \dontrun{
-# In a review project (see create_review()):
+# In a review project (see init_review()):
 fetch_texts()
 }
 }

@@ -1,5 +1,5 @@
 # Review data never belongs in the package repository: reviews are separate
-# projects created with create_review(). Full texts are copyrighted.
+# projects set up with init_review(). Full texts are copyrighted.
 data/
 pdf/
 downloads/

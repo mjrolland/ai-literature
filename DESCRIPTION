@@ -1,6 +1,6 @@
 Package: papertab
 Title: AI-Assisted Data Extraction for Literature Reviews in Epidemiology
-Version: 0.1.0
+Version: 0.2.0
 Authors@R:
     person("Matthieu", "Rolland", , "mjrolland@users.noreply.github.com",
            role = c("aut", "cre"))

@@ -7,7 +7,8 @@ The full guide is on the package website.
 
 Run the scripts in order (click "Source" in RStudio, "Run" in Positron):
 
-1. Put your article list in `data/` and check its name in `config.yml`.
+1. The article list is named in `config.yml`, with a path relative to this
+   folder. To use another list, put it in the project and change that path.
 2. `01_fetch_texts.R`: fetches the full texts in open access.
 3. Download by hand what is listed in `to_fetch.xlsx`, drop the files as they
    are in `downloads/`, then run `02_refresh_texts.R`. Repeat as needed.
@@ -19,7 +20,6 @@ Run the scripts in order (click "Source" in RStudio, "Run" in Positron):
 
 | Folder or file | Contents |
 |---|---|
-| `data/` | The article list |
 | `downloads/` | Files downloaded by hand, as they are |
 | `pdf/` | Full texts and supplements, standard names (never share it) |
 | `ai_instructions/` | Instructions and schema read by the AI |

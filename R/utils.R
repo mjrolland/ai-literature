@@ -3,7 +3,7 @@
 # Project folders -------------------------------------------------------------
 
 # A review project is recognised by its ai_instructions/schema.json, written
-# by create_review(). The project is
+# by init_review(). The project is
 # looked for in the working directory and its parents, so that functions
 # work from any subfolder.
 is_review_project <- rprojroot::has_file("ai_instructions/schema.json")
@@ -17,7 +17,7 @@ project_root <- function() {
     cli_abort(c(
       "The working directory is not inside a papertab review project.",
       "i" = "Open the project ({.file .Rproj} file) in RStudio or Positron.",
-      "i" = "No project yet? Create one with {.code create_review()}."
+      "i" = "No project yet? Set one up with {.code init_review()}."
     ))
   }
   root
