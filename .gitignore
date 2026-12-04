@@ -15,3 +15,9 @@ outputs/
 # Système
 .DS_Store
 Thumbs.db
+
+# Paramètres personnels (adresse e-mail)
+config_local.yml
+
+# Liste de travail régénérée par 01_recuperer_textes.R
+a_recuperer.xlsx

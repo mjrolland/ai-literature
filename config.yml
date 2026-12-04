@@ -1,0 +1,7 @@
+# Paramètres du projet (fichier versionné).
+# Les paramètres personnels (adresse e-mail pour Unpaywall) vont dans
+# config_local.yml, créé automatiquement par 01_recuperer_textes.R et jamais versionné.
+
+# Liste des articles : export PubMed sur un seul onglet, avec les colonnes
+# ajoutées « inclus » (oui / non) et « theme » (facultative).
+liste_articles: data/articles_ope_test.xlsx
