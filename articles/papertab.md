@@ -8,12 +8,8 @@ will run scripts and read what they say in the console.
 
 1.  Install [R](https://cran.r-project.org/) and
     [RStudio](https://posit.co/download/rstudio-desktop/) (or Positron).
-2.  Install [Claude Code](https://claude.com/claude-code), the AI tool
-    that reads the articles. You need a Claude subscription (Pro or
-    Max); no API credits. The first time you type `claude` in a
-    terminal, it asks you to log in: choose your Claude account (not an
-    API key), then sign in in the browser page that opens. This is done
-    once per computer.
+2.  Install Claude Code, the AI tool that reads the articles (see
+    below). You need a Claude subscription (Pro or Max); no API credits.
 3.  Optional: install [LibreOffice](https://www.libreoffice.org/), to
     read supplements in old formats (`.doc`, `.ppt`).
 4.  In the R console, install papertab:
@@ -30,6 +26,44 @@ then restart R (*Session* \> *Restart R*) before using it.
 Never put `ANTHROPIC_API_KEY` in your environment variables
 (`.Renviron`, `.bashrc`…): Claude Code would then bill the API instead
 of using your subscription.
+
+### Installing Claude Code
+
+The Claude desktop app is not enough: you need the `claude` command in a
+terminal.
+
+**On Windows**, open PowerShell (no need to be administrator) and paste:
+
+    irm https://claude.ai/install.ps1 | iex
+
+**On macOS or Linux**, open a terminal and paste:
+
+    curl -fsSL https://claude.ai/install.sh | bash
+
+The download shows no progress: wait until the prompt comes back. Then
+**close the terminal, and close and reopen Positron or RStudio**:
+terminals that were already open do not see the new command. In a new
+terminal, check:
+
+    claude --version
+
+A version number means it works.
+
+**`claude` is “not recognized” on Windows?** If the installer said that
+`C:\Users\<you>\.local\bin` “is not in your PATH”, paste this in
+PowerShell, then close and reopen Positron or RStudio again:
+
+    $p = [Environment]::GetEnvironmentVariable("Path", "User")
+    [Environment]::SetEnvironmentVariable("Path", "$p;$env:USERPROFILE\.local\bin", "User")
+
+Optional, on Windows: also install [Git for
+Windows](https://git-scm.com/downloads/win) (default options). Claude
+Code works better with it.
+
+**Log in (once per computer).** The first time you type `claude`, it
+asks you to log in: choose your Claude account with your subscription
+(**not an API key**), then sign in in the browser page that opens. Type
+`/status` to check the account in use, and `/exit` to quit.
 
 ## 1. Prepare the article list
 

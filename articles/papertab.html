@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">papertab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,12 +75,9 @@ you will run scripts and read what they say in the console.</p>
 <ol style="list-style-type: decimal">
 <li>Install <a href="https://cran.r-project.org/" class="external-link">R</a> and <a href="https://posit.co/download/rstudio-desktop/" class="external-link">RStudio</a> (or
 Positron).</li>
-<li>Install <a href="https://claude.com/claude-code" class="external-link">Claude Code</a>,
-the AI tool that reads the articles. You need a Claude subscription (Pro
-or Max); no API credits. The first time you type <code>claude</code> in
-a terminal, it asks you to log in: choose your Claude account (not an
-API key), then sign in in the browser page that opens. This is done once
-per computer.</li>
+<li>Install Claude Code, the AI tool that reads the articles (see
+below). You need a Claude subscription (Pro or Max); no API
+credits.</li>
 <li>Optional: install <a href="https://www.libreoffice.org/" class="external-link">LibreOffice</a>, to read supplements
 in old formats (<code>.doc</code>, <code>.ppt</code>).</li>
 <li>In the R console, install papertab:</li>
@@ -95,6 +92,36 @@ in old formats (<code>.doc</code>, <code>.ppt</code>).</li>
 <p>Never put <code>ANTHROPIC_API_KEY</code> in your environment
 variables (<code>.Renviron</code>, <code>.bashrc</code>…): Claude Code
 would then bill the API instead of using your subscription.</p>
+</div>
+<div class="section level3">
+<h3 id="installing-claude-code">Installing Claude Code<a class="anchor" aria-label="anchor" href="#installing-claude-code"></a>
+</h3>
+<p>The Claude desktop app is not enough: you need the
+<code>claude</code> command in a terminal.</p>
+<p><strong>On Windows</strong>, open PowerShell (no need to be
+administrator) and paste:</p>
+<pre><code>irm https://claude.ai/install.ps1 | iex</code></pre>
+<p><strong>On macOS or Linux</strong>, open a terminal and paste:</p>
+<pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+<p>The download shows no progress: wait until the prompt comes back.
+Then <strong>close the terminal, and close and reopen Positron or
+RStudio</strong>: terminals that were already open do not see the new
+command. In a new terminal, check:</p>
+<pre><code><span><span class="va">claude</span> <span class="op">-</span><span class="op">-</span><span class="va">version</span></span></code></pre>
+<p>A version number means it works.</p>
+<p><strong><code>claude</code> is “not recognized” on Windows?</strong>
+If the installer said that <code>C:\Users\&lt;you&gt;\.local\bin</code>
+“is not in your PATH”, paste this in PowerShell, then close and reopen
+Positron or RStudio again:</p>
+<pre><code>$p = [Environment]::GetEnvironmentVariable("Path", "User")
+[Environment]::SetEnvironmentVariable("Path", "$p;$env:USERPROFILE\.local\bin", "User")</code></pre>
+<p>Optional, on Windows: also install <a href="https://git-scm.com/downloads/win" class="external-link">Git for Windows</a> (default
+options). Claude Code works better with it.</p>
+<p><strong>Log in (once per computer).</strong> The first time you type
+<code>claude</code>, it asks you to log in: choose your Claude account
+with your subscription (<strong>not an API key</strong>), then sign in
+in the browser page that opens. Type <code>/status</code> to check the
+account in use, and <code>/exit</code> to quit.</p>
 </div>
 </div>
 <div class="section level2">
@@ -139,7 +166,7 @@ for example in a <code>docs/</code> subfolder:
 <code>docs/pubmed_phthalates.xlsx</code>.</li>
 <li>In the R console, type:</li>
 </ol>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">papertab</span><span class="fu">::</span><span class="fu"><a href="../reference/init_review.html">init_review</a></span><span class="op">(</span><span class="st">"docs/pubmed_phthalates.xlsx"</span><span class="op">)</span></span></code></pre></div>
 <p>The path of the list is <strong>relative to the project
 folder</strong>: write it as you see it from the project folder, not as

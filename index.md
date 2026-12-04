@@ -30,8 +30,23 @@ the console what it did and what to do next.
 ## Installation
 
 You need [R](https://cran.r-project.org/) (4.2 or later), RStudio or
-Positron, and [Claude Code](https://claude.com/claude-code) for the
-extraction. Then, in the R console:
+Positron, and the `claude` command of Claude Code for the extraction,
+with a Claude subscription (no API credits). Install Claude Code in a
+terminal (PowerShell on Windows):
+
+``` sh
+# Windows (PowerShell)
+irm https://claude.ai/install.ps1 | iex
+# macOS / Linux
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Then close and reopen Positron or RStudio, and check that
+`claude --version` works in its Terminal. If Windows says `claude` is
+not recognized, see [the
+tutorial](https://mjrolland.github.io/papertab/articles/papertab.html#installing-claude-code).
+
+Then, in the R console:
 
 ``` r
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## papertab 0.2.2
+
+- The tutorial and the README explain how to install the `claude`
+  command (Windows and macOS / Linux), how to fix “claude is not
+  recognized” on Windows (PATH), and to restart Positron or RStudio
+  afterwards.
+- After
+  [`set_protocol()`](https://mjrolland.github.io/papertab/reference/set_protocol.md),
+  the console links to these instructions.
+
 ## papertab 0.2.1
 
 - [`set_protocol()`](https://mjrolland.github.io/papertab/reference/set_protocol.md)

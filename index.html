@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">papertab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,8 +101,14 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>You need <a href="https://cran.r-project.org/" class="external-link">R</a> (4.2 or later), RStudio or Positron, and <a href="https://claude.com/claude-code" class="external-link">Claude Code</a> for the extraction. Then, in the R console:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<p>You need <a href="https://cran.r-project.org/" class="external-link">R</a> (4.2 or later), RStudio or Positron, and the <code>claude</code> command of Claude Code for the extraction, with a Claude subscription (no API credits). Install Claude Code in a terminal (PowerShell on Windows):</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Windows (PowerShell)</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="ex">irm</span> https://claude.ai/install.ps1 <span class="kw">|</span> <span class="ex">iex</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co"># macOS / Linux</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://claude.ai/install.sh <span class="kw">|</span> <span class="fu">bash</span></span></code></pre></div>
+<p>Then close and reopen Positron or RStudio, and check that <code>claude --version</code> works in its Terminal. If Windows says <code>claude</code> is not recognized, see <a href="https://mjrolland.github.io/papertab/articles/papertab.html#installing-claude-code">the tutorial</a>.</p>
+<p>Then, in the R console:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pak"</span><span class="op">)</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"mjrolland/papertab"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -110,7 +116,7 @@
 <h2 id="getting-started">Getting started<a class="anchor" aria-label="anchor" href="#getting-started"></a>
 </h2>
 <p>Create a folder for the review and open it in Positron (<em>File</em> &gt; <em>Open Folder</em>) or RStudio (<em>File</em> &gt; <em>New Project</em> &gt; <em>Existing Directory</em>). Put your article list inside it, for example in <code>docs/</code>, then set up the review from the R console, with the path of the list relative to the project folder:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">papertab</span><span class="fu">::</span><span class="fu"><a href="reference/init_review.html">init_review</a></span><span class="op">(</span><span class="st">"docs/pubmed_export.xlsx"</span><span class="op">)</span></span></code></pre></div>
 <p>Then follow the <a href="https://mjrolland.github.io/papertab/articles/papertab.html">tutorial</a>.</p>
 </div>
