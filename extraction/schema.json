@@ -40,7 +40,7 @@
         "extracted_by",
         "date",
         "protocol_updated",
-        "comments"
+        "alerts"
       ],
       "properties": {
         "pmid": {"type": "string", "pattern": "^[0-9]+$"},
@@ -52,7 +52,10 @@
         "extracted_by": {"type": "string"},
         "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
         "protocol_updated": {"$ref": "#/definitions/text"},
-        "comments": {"$ref": "#/definitions/text"}
+        "alerts": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        }
       }
     },
     "study": {

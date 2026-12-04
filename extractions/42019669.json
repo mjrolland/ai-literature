@@ -5,7 +5,7 @@
     "extracted_by": "Claude Code (claude-opus-5-5)",
     "date": "2026-12-04",
     "protocol_updated": "2026-12-04 12:00",
-    "comments": "Only the PMC author manuscript (XML) was available, no version of record PDF: check numbers against the published version if possible. No autism-specific outcome analysed: all estimates are SSiS Social Skills (relevance 'uncertain'); Problem Behaviors estimates (Table S8) not extracted under the main-outcome-only protocol. Single-pollutant models are a sensitivity analysis (main analysis = quantile g-computation). Table S4 has a few inconsistent percentages (e.g. BCEP delivery detected 182/209 reported as 89.72%, BCEP and DPHP age 12); copied as published."
+    "alerts": ["Only the PMC author manuscript (XML) was available, no version of record PDF: check numbers against the published version if possible.", "No outcome matches the main outcome (autistic traits): the SSiS Autism Spectrum subscale was collected (caregiver) but not analysed. Estimates extracted for the SSiS Social Skills composite instead (relevance 'uncertain'); Problem Behaviors not extracted.", "Single-pollutant models are a sensitivity analysis (main analysis = quantile g-computation).", "Table S4 has a few inconsistent percentages (e.g. BCEP delivery detected 182/209 reported as 89.72%, BCEP and DPHP age 12); copied as published."]
   },
   "study": {
     "study_id": "Puvvula_2026",

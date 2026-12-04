@@ -141,6 +141,8 @@ Au minimum :
 1. Structure du projet, `.gitignore`, README minimal. (fait)
 2. Conversion de la liste d'entrée et script de récupération (étape 1), testé sur les 9 articles. (fait)
 3. `extraction/schema.json` et `extraction/instructions.md`, puis extraction d'un seul article avec Claude Code et revue du résultat avec MR. (en cours : protocole `03_set_protocol.R` / `protocol.yml`, schéma, consignes, commande `/extract` (`.claude/commands/extract.md`), validation `tools/validate_extraction.R` ; Puvvula 42019669 extrait, en attente de relecture par MR)
-4. Script d'assemblage et contrôles (étape 3).
+4. Script d'assemblage et contrôles (étape 3). (fait : `04_build_tables.R`, `R/assemble.R`)
+
+**Décision MR (4 décembre 2026) : les alertes sont montrées explicitement.** Tout ce que l'utilisateur doit savoir (issue hors protocole, manuscrit auteur seulement, incohérences, fichiers manquants…) va dans `extraction.alerts` du JSON, et s'affiche dans la console (`04_build_tables.R`, résumé final de `/extract`) et dans le premier onglet de l'Excel, pas seulement dans un rapport. Cas limites : faire au mieux tant que c'est expliqué. Les alertes restent génériques (valables pour toute famille d'expositions et toute issue).
 5. Extraction des 9 articles, comparaison avec une vérification manuelle sur quelques valeurs.
 6. Plus tard : fonction `ellmer` pour la phase API.

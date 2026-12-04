@@ -5,20 +5,31 @@ argument-hint: "[PMID ...] (optional: only these articles)"
 
 Extract articles for the literature review, following the project files.
 
+R is run with `Rscript`. If `Rscript` is not found (common on Windows), use
+the full path, e.g. `"C:/Program Files/R/R-<version>/bin/Rscript.exe"`
+(look in `C:/Program Files/R/`).
+
 1. List the articles to process: if PMIDs were given ($ARGUMENTS), use them;
    otherwise run `Rscript tools/validate_extraction.R --todo`.
    If the list is empty, say that everything is already extracted and stop.
-2. For each PMID, launch one subagent (general-purpose), one article at a
-   time, with this task:
+2. For each PMID, launch one subagent (general-purpose); several can run at
+   the same time, each on its own article. Give it this task,
+   with the Rscript command that works on this computer:
    "Read `protocol.yml` and `extraction/instructions.md`, then extract
-   article <PMID> from its files in `pdf/` (`<PMID>.*` and
-   `<PMID>_supp*`; see `pdf/text_status.csv`) into
-   `extractions/<PMID>.json`, valid against `extraction/schema.json`.
-   Then run `Rscript tools/validate_extraction.R <PMID>` and fix the file
-   until it is valid. Reply with: number of estimates, number of
-   distributions, authors to contact, and anything the reviewer should
-   check first."
-3. At the end, run `Rscript tools/validate_extraction.R` and give the user a
-   short summary per article (in the user's language), with what to check.
+   article <PMID> from its files in `pdf/` (`<PMID>.*` and `<PMID>_supp*`;
+   see `pdf/text_status.csv`) into `extractions/<PMID>.json`, valid against
+   `extraction/schema.json`. Read PDFs with the Read tool (pages parameter,
+   20 pages at a time); if it cannot render them, extract their text with
+   the R package pdftools (`pdf_text()`) and read tables with extra care,
+   since columns may be misaligned. Read Markdown copies of Word/Excel supplements directly,
+   and JATS XML directly or with a short R script (package xml2). Write any
+   helper script in a temporary folder, never in the project. Then run
+   `Rscript tools/validate_extraction.R <PMID>` and fix the file until it is
+   valid. Reply with: number of estimates, number of distributions, authors
+   to contact, and the `alerts` of the file, word for word."
+3. At the end, run `Rscript tools/validate_extraction.R`. Then show the user,
+   in the user's language, a summary per article: numbers of estimates and
+   distributions, and **every alert, explicitly** (do not only point to the
+   files). End with the next step: run `04_build_tables.R`.
 
 Do not modify files in `pdf/`, `extraction/` or `R/`.

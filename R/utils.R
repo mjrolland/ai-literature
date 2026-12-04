@@ -118,10 +118,30 @@ add_sheet <- function(workbook, sheet, data, link_columns) {
   }
 
   header <- openxlsx2::wb_dims(x = data, select = "col_names")
+  everything <- openxlsx2::wb_dims(x = data, select = "x")
   workbook |>
     openxlsx2::wb_add_font(dims = header, bold = TRUE) |>
-    openxlsx2::wb_set_col_widths(cols = seq_along(data), widths = "auto") |>
+    openxlsx2::wb_add_cell_style(
+      dims = everything,
+      wrap_text = TRUE,
+      vertical = "top"
+    ) |>
+    openxlsx2::wb_set_col_widths(
+      cols = seq_along(data),
+      widths = column_widths(data)
+    ) |>
     openxlsx2::wb_freeze_pane(first_row = TRUE)
+}
+
+# Column widths that fit the content, but no wider than `max_width`
+# characters: long texts wrap inside the cell instead.
+column_widths <- function(data, max_width = 60) {
+  content_width <- map_dbl(data, \(column) {
+    lengths <- nchar(as.character(column), type = "width")
+    max(c(0, lengths), na.rm = TRUE)
+  })
+  header_width <- nchar(names(data), type = "width")
+  pmin(pmax(content_width, header_width) + 2, max_width)
 }
 
 # Turns a cell into a clickable link (blue, underlined).

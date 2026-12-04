@@ -60,9 +60,21 @@ In `pdf/`, files are named `<PMID>.pdf` (or `.xml`) for the article and `<PMID>_
 
 To re-extract an article, delete its file in `extractions/` and run `/extract` again.
 
-## Next steps
+## Step 3: the tables
 
-- **Step 3: assembly** of the Excel file and quality checks (coming soon).
+Run `04_build_tables.R`. It reads every extraction and writes
+`outputs/review_tables_<date>.xlsx` with these sheets:
+
+| Sheet | Contents |
+|---|---|
+| `alerts` | What to check before using the tables (also shown in the console) |
+| `summary` | One row per article, grouped by theme |
+| `estimates` | One row per estimate, long format, ready for R |
+| `exposure_distributions` | Exposure levels, to convert estimates to a common scale |
+| `authors_to_contact` | Estimates only shown in figures |
+| `articles` | The article list and whether each article was extracted |
+
+**Read the alerts in the console.** In red: problems found by the automatic checks (missing extraction, DOI not matching the list, estimate outside its confidence interval…). In yellow: what the AI flagged while extracting (outcome not quite the one of the protocol, author manuscript only, inconsistencies in the article…).
 
 ## What not to do
 

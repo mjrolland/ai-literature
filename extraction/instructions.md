@@ -47,8 +47,22 @@ models) are only there.
 - `extracted_by`: model name (e.g. "Claude Code (claude-opus-5-5)").
 - `date`: today, `YYYY-MM-DD`.
 - `protocol_updated`: the `updated` field of `protocol.yml`.
-- `comments`: anything the reviewer should check first (XML/PDF mismatch,
-  unreadable table, ambiguous scale…), or `null`.
+- `alerts`: everything the user must know before using this article's
+  values. Each alert is one short, self-contained sentence, because alerts
+  are shown as they are in the console and in the Excel file. Empty array if
+  none. Always raise an alert when:
+  - no outcome matches the protocol's main outcome, and only `uncertain`
+    or `related` estimates were extracted (say which outcome was used
+    instead, and which in-scope outcome was measured but not analysed);
+  - no estimate at all could be extracted within the scope (say why);
+  - single-pollutant estimates are only a sensitivity analysis;
+  - estimates within the scope are only in figures;
+  - only an author manuscript or a preprint was available, or XML and PDF
+    numbers differ;
+  - a file is missing or unreadable (e.g. a supplement cited for estimates);
+  - the article has internal inconsistencies (N, percentages, CI around
+    the estimate);
+  - the exposure scale or the units are ambiguous.
 
 ## 4. `study` (summary tab: one row per article)
 
@@ -92,7 +106,10 @@ Describes the **whole** article, including analyses that are not extracted in
 
 - **Single-pollutant estimates and sums of metabolites only.** Mixture
   effects (WQS, qgcomp, BKMR overall or index effects, weights) are **not**
-  extracted here; they are described in `study.mixture_analyses`.
+  extracted here; they are described in `study.mixture_analyses`. Nor are
+  co-pollutant models (several compounds entered in the same model, each
+  adjusted for the others): mention them in `study.statistical_analysis`
+  and add an alert saying they were not extracted.
 - **Everything** within the protocol scope: all models (crude, adjusted,
   sensitivity), all exposure windows, all subgroups (overall, by sex…), all
   effect types (β, OR, RR…), from the main text and the supplements.
