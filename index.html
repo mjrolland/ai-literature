@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">papertab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,7 @@
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -108,10 +109,10 @@
 <div class="section level2">
 <h2 id="getting-started">Getting started<a class="anchor" aria-label="anchor" href="#getting-started"></a>
 </h2>
-<p>Create a review project, a folder with everything the review needs:</p>
+<p>Create a folder for the review and open it in Positron (<em>File</em> &gt; <em>Open Folder</em>) or RStudio (<em>File</em> &gt; <em>New Project</em> &gt; <em>Existing Directory</em>). Put your article list inside it, for example in <code>docs/</code>, then set up the review from the R console, with the path of the list relative to the project folder:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">papertab</span><span class="fu">::</span><span class="fu"><a href="reference/create_review.html">create_review</a></span><span class="op">(</span><span class="st">"C:/Users/me/Documents/my_review"</span><span class="op">)</span></span></code></pre></div>
-<p>Open the <code>.Rproj</code> file it contains, then follow the <a href="https://mjrolland.github.io/papertab/articles/papertab.html">tutorial</a>.</p>
+<code class="sourceCode R"><span><span class="fu">papertab</span><span class="fu">::</span><span class="fu"><a href="reference/init_review.html">init_review</a></span><span class="op">(</span><span class="st">"docs/pubmed_export.xlsx"</span><span class="op">)</span></span></code></pre></div>
+<p>Then follow the <a href="https://mjrolland.github.io/papertab/articles/papertab.html">tutorial</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="principles">Principles<a class="anchor" aria-label="anchor" href="#principles"></a>

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">papertab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,7 @@
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -107,22 +108,43 @@ the summary table.</li>
 </ul>
 <p>Keep the PubMed columns as they are (<code>PMID</code>,
 <code>Title</code>, <code>First Author</code>,
-<code>Publication Year</code>, <code>PMCID</code>,
-<code>DOI</code>…).</p>
+<code>Publication Year</code>, <code>PMCID</code>, <code>DOI</code>…).
+You will save this file in the project folder at the next step.</p>
 </div>
 <div class="section level2">
-<h2 id="create-the-review-project">2. Create the review project<a class="anchor" aria-label="anchor" href="#create-the-review-project"></a>
+<h2 id="set-up-the-review-project">2. Set up the review project<a class="anchor" aria-label="anchor" href="#set-up-the-review-project"></a>
 </h2>
-<p>In the R console:</p>
+<p>Each review lives in its own folder, the <strong>project
+folder</strong>.</p>
+<ol style="list-style-type: decimal">
+<li>Create an empty folder for the review, for example
+<code>Documents/phthalates_iq</code>.</li>
+<li>Open it:
+<ul>
+<li>in <strong>Positron</strong>: <em>File</em> &gt; <em>Open
+Folder</em>, then choose the folder;</li>
+<li>in <strong>RStudio</strong>: <em>File</em> &gt; <em>New Project</em>
+&gt; <em>Existing Directory</em>, then choose the folder. RStudio
+creates a <code>.Rproj</code> file and opens the project.</li>
+</ul>
+</li>
+<li>Put your article list inside the project folder, wherever you like,
+for example in a <code>docs/</code> subfolder:
+<code>docs/pubmed_phthalates.xlsx</code>.</li>
+<li>In the R console, type:</li>
+</ol>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">papertab</span><span class="fu">::</span><span class="fu"><a href="../reference/create_review.html">create_review</a></span><span class="op">(</span></span>
-<span>  <span class="st">"C:/Users/me/Documents/phthalates_iq"</span>,</span>
-<span>  article_list <span class="op">=</span> <span class="st">"C:/Users/me/Downloads/pubmed_phthalates.xlsx"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>This creates a folder with the numbered scripts and the folders the
-review needs. <strong>Open the <code>.Rproj</code> file</strong> it
-contains (double-click it, or <em>File</em> &gt; <em>Open Project</em>):
-from now on, you work in this project.</p>
+<code class="sourceCode R"><span><span class="fu">papertab</span><span class="fu">::</span><span class="fu"><a href="../reference/init_review.html">init_review</a></span><span class="op">(</span><span class="st">"docs/pubmed_phthalates.xlsx"</span><span class="op">)</span></span></code></pre></div>
+<p>The path of the list is <strong>relative to the project
+folder</strong>: write it as you see it from the project folder, not as
+<code>C:/Users/...</code>. papertab saves it in <code>config.yml</code>,
+so the project still works if you move the folder or open it on another
+computer.</p>
+<p><code><a href="../reference/init_review.html">init_review()</a></code> adds the numbered scripts and the folders
+the review needs, next to your list. Files already in the folder are
+kept. From now on, always work with the project open (in RStudio,
+double-click the <code>.Rproj</code> file; in Positron, open the
+folder).</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -134,7 +156,8 @@ from now on, you work in this project.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>data/</code></td>
+<td>
+<code>docs/</code> (or wherever you put it)</td>
 <td>Your article list</td>
 </tr>
 <tr class="even">

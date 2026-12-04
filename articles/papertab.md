@@ -35,27 +35,43 @@ columns:
   group the articles in the summary table.
 
 Keep the PubMed columns as they are (`PMID`, `Title`, `First Author`,
-`Publication Year`, `PMCID`, `DOI`…).
+`Publication Year`, `PMCID`, `DOI`…). You will save this file in the
+project folder at the next step.
 
-## 2. Create the review project
+## 2. Set up the review project
 
-In the R console:
+Each review lives in its own folder, the **project folder**.
+
+1.  Create an empty folder for the review, for example
+    `Documents/phthalates_iq`.
+2.  Open it:
+    - in **Positron**: *File* \> *Open Folder*, then choose the folder;
+    - in **RStudio**: *File* \> *New Project* \> *Existing Directory*,
+      then choose the folder. RStudio creates a `.Rproj` file and opens
+      the project.
+3.  Put your article list inside the project folder, wherever you like,
+    for example in a `docs/` subfolder: `docs/pubmed_phthalates.xlsx`.
+4.  In the R console, type:
 
 ``` r
 
-papertab::create_review(
-  "C:/Users/me/Documents/phthalates_iq",
-  article_list = "C:/Users/me/Downloads/pubmed_phthalates.xlsx"
-)
+papertab::init_review("docs/pubmed_phthalates.xlsx")
 ```
 
-This creates a folder with the numbered scripts and the folders the
-review needs. **Open the `.Rproj` file** it contains (double-click it,
-or *File* \> *Open Project*): from now on, you work in this project.
+The path of the list is **relative to the project folder**: write it as
+you see it from the project folder, not as `C:/Users/...`. papertab
+saves it in `config.yml`, so the project still works if you move the
+folder or open it on another computer.
+
+[`init_review()`](https://mjrolland.github.io/papertab/reference/init_review.md)
+adds the numbered scripts and the folders the review needs, next to your
+list. Files already in the folder are kept. From now on, always work
+with the project open (in RStudio, double-click the `.Rproj` file; in
+Positron, open the folder).
 
 | Folder or file | Contents |
 |----|----|
-| `data/` | Your article list |
+| `docs/` (or wherever you put it) | Your article list |
 | `downloads/` | Files you download by hand, as they are |
 | `pdf/` | Full texts and supplements, renamed by papertab (never share it: copyrighted) |
 | `ai_instructions/` | Instructions and schema read by the AI |

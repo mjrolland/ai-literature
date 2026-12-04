@@ -2,8 +2,8 @@
 
 ## Create a review project
 
-- [`create_review()`](https://mjrolland.github.io/papertab/reference/create_review.md)
-  : Create a review project
+- [`init_review()`](https://mjrolland.github.io/papertab/reference/init_review.md)
+  : Set up a review project
 
 ## The steps of a review
 

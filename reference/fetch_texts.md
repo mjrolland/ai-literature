@@ -30,7 +30,7 @@ Files already downloaded by hand into `downloads/` are imported first
 
 ``` r
 if (FALSE) { # \dontrun{
-# In a review project (see create_review()):
+# In a review project (see init_review()):
 fetch_texts()
 } # }
 ```

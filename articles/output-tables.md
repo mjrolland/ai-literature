@@ -13,17 +13,23 @@ organophosphate esters and autistic traits.
 
 library(papertab)
 
+# A project folder with the article list in docs/, as a user would make it
 project <- file.path(tempdir(), "example_review")
-create_review(
-  project,
-  article_list = system.file(
-    "extdata", "article_list_example.xlsx",
-    package = "papertab"
-  )
+dir.create(file.path(project, "docs"), recursive = TRUE)
+file.copy(
+  system.file("extdata", "article_list_example.xlsx", package = "papertab"),
+  file.path(project, "docs")
 )
-#> ✔ Review project created in /tmp/RtmpD5q4LI/example_review.
+#> [1] TRUE
+
+# From the open project, init_review() takes the path relative to it
+setwd(project)
+init_review("docs/article_list_example.xlsx")
+#> ✔ Review project set up in /tmp/RtmpMGtd4w/example_review.
+#> ℹ Article list: docs/article_list_example.xlsx (9 included articles).
 #> Next:
-#> 1. Open example_review.Rproj (double-click it, or File > Open Project).
+#> 1. In RStudio, work in the project (example_review.Rproj); in Positron, keep
+#> the folder open.
 #> 2. Run the scripts in order, starting with 01_fetch_texts.R.
 
 # The protocol and the extraction of one article, as written by
@@ -43,7 +49,8 @@ file.copy(
 ## Building the tables
 
 [`build_tables()`](https://mjrolland.github.io/papertab/reference/build_tables.md)
-must run inside the project (as when you open its `.Rproj` file):
+must run inside the project (as when the project is open in Positron or
+RStudio):
 
 ``` r
 
@@ -51,7 +58,7 @@ setwd(project)
 excel_file <- build_tables()
 #> 
 #> ── Building the review tables ──────────────────────────────────────────────────
-#> ℹ 9 articles included in data/article_list_example.xlsx.
+#> ℹ 9 articles included in docs/article_list_example.xlsx.
 #> 
 #> ── Protocol ──
 #> 
@@ -101,7 +108,7 @@ excel_file <- build_tables()
 #> ── Wang X 2026 (PMID 42732694)
 #> ✖ No extraction for this article (no text in pdf/ yet?).
 #> ────────────────────────────────────────────────────────────────────────────────
-#> ✔ Tables written to /tmp/RtmpD5q4LI/example_review/outputs/review_tables_20261204-1354.xlsx.
+#> ✔ Tables written to /tmp/RtmpMGtd4w/example_review/outputs/review_tables_20261204-1425.xlsx.
 #> ℹ The same alerts are in the first sheet (alerts) of the file.
 ```
 

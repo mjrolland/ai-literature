@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">papertab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,7 @@
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -77,17 +78,23 @@ autistic traits.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mjrolland.github.io/papertab/">papertab</a></span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># A project folder with the article list in docs/, as a user would make it</span></span>
 <span><span class="va">project</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"example_review"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/create_review.html">create_review</a></span><span class="op">(</span></span>
-<span>  <span class="va">project</span>,</span>
-<span>  article_list <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
-<span>    <span class="st">"extdata"</span>, <span class="st">"article_list_example.xlsx"</span>,</span>
-<span>    package <span class="op">=</span> <span class="st">"papertab"</span></span>
-<span>  <span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">project</span>, <span class="st">"docs"</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"article_list_example.xlsx"</span>, package <span class="op">=</span> <span class="st">"papertab"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">project</span>, <span class="st">"docs"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Review project created in <span style="color: #0000BB;">/tmp/RtmpD5q4LI/example_review</span>.</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span></span>
+<span><span class="co"># From the open project, init_review() takes the path relative to it</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="va">project</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/init_review.html">init_review</a></span><span class="op">(</span><span class="st">"docs/article_list_example.xlsx"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Review project set up in <span style="color: #0000BB;">/tmp/RtmpMGtd4w/example_review</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Article list: <span style="color: #0000BB;">docs/article_list_example.xlsx</span> (9 included articles).</span></span>
 <span><span class="co">#&gt; Next:</span></span>
-<span><span class="co">#&gt; 1. Open <span style="color: #0000BB;">example_review.Rproj</span> (double-click it, or File &gt; Open Project).</span></span>
+<span><span class="co">#&gt; 1. In RStudio, work in the project (<span style="color: #0000BB;">example_review.Rproj</span>); in Positron, keep</span></span>
+<span><span class="co">#&gt; the folder open.</span></span>
 <span><span class="co">#&gt; 2. Run the scripts in order, starting with <span style="color: #0000BB;">01_fetch_texts.R</span>.</span></span>
 <span></span>
 <span><span class="co"># The protocol and the extraction of one article, as written by</span></span>
@@ -106,14 +113,14 @@ autistic traits.</p>
 <div class="section level2">
 <h2 id="building-the-tables">Building the tables<a class="anchor" aria-label="anchor" href="#building-the-tables"></a>
 </h2>
-<p><code><a href="../reference/build_tables.html">build_tables()</a></code> must run inside the project (as when you
-open its <code>.Rproj</code> file):</p>
+<p><code><a href="../reference/build_tables.html">build_tables()</a></code> must run inside the project (as when the
+project is open in Positron or RStudio):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="va">project</span><span class="op">)</span></span>
 <span><span class="va">excel_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_tables.html">build_tables</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Building the review tables</span> <span style="color: #00BBBB;">──────────────────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 9 articles included in <span style="color: #0000BB;">data/article_list_example.xlsx</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 9 articles included in <span style="color: #0000BB;">docs/article_list_example.xlsx</span>.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Protocol</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -163,7 +170,7 @@ open its <code>.Rproj</code> file):</p>
 <span><span class="co">#&gt; ── Wang X 2026 (PMID 42732694)</span></span>
 <span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> No extraction for this article (no text in pdf/ yet?).</span></span>
 <span><span class="co">#&gt; ────────────────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Tables written to <span style="color: #0000BB;">/tmp/RtmpD5q4LI/example_review/outputs/review_tables_20261204-1354.xlsx</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Tables written to <span style="color: #0000BB;">/tmp/RtmpMGtd4w/example_review/outputs/review_tables_20261204-1425.xlsx</span>.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> The same alerts are in the first sheet (<span style="color: #00BB00;">alerts</span>) of the file.</span></span></code></pre></div>
 <p>The list has 9 included articles but only one was extracted: the
 automatic checks say so, in red. The other alerts were written by the AI

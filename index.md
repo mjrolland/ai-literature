@@ -41,14 +41,18 @@ pak::pak("mjrolland/papertab")
 
 ## Getting started
 
-Create a review project, a folder with everything the review needs:
+Create a folder for the review and open it in Positron (*File* \> *Open
+Folder*) or RStudio (*File* \> *New Project* \> *Existing Directory*).
+Put your article list inside it, for example in `docs/`, then set up the
+review from the R console, with the path of the list relative to the
+project folder:
 
 ``` r
 
-papertab::create_review("C:/Users/me/Documents/my_review")
+papertab::init_review("docs/pubmed_export.xlsx")
 ```
 
-Open the `.Rproj` file it contains, then follow the
+Then follow the
 [tutorial](https://mjrolland.github.io/papertab/articles/papertab.html).
 
 ## Principles
