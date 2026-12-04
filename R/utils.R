@@ -1,104 +1,130 @@
-# Fonctions utilitaires communes à tous les scripts.
+# Shared helpers: project paths, configuration, web requests and Excel output.
 
-# Dossiers du projet (chemins relatifs à la racine, via here)
-dossier_textes <- function() here::here("pdf")
-dossier_sorties <- function() here::here("outputs")
+# Project folders -------------------------------------------------------------
 
-# Paquets nécessaires : arrête le script avec un message clair s'il en manque.
-verifier_paquets <- function() {
-  paquets <- c("cli", "here", "httr2", "jsonlite", "openxlsx2", "readxl", "xml2", "yaml", "zip")
-  manquants <- paquets[!vapply(paquets, requireNamespace, logical(1), quietly = TRUE)]
-  if (length(manquants) > 0) {
-    stop(
-      "Paquets R manquants : ", paste(manquants, collapse = ", "),
-      ". Lancez d'abord le script 00_installer_paquets.R.",
-      call. = FALSE
-    )
+texts_dir <- function() here::here("pdf")
+outputs_dir <- function() here::here("outputs")
+
+# Configuration ---------------------------------------------------------------
+
+# config.yml holds the project settings (versioned). config_local.yml holds
+# personal settings such as the e-mail address (never versioned).
+read_config <- function() {
+  config_path <- here::here("config.yml")
+  if (!file_exists(config_path)) {
+    cli_abort("{.file config.yml} not found at the project root.")
   }
-  invisible(TRUE)
-}
+  config <- yaml::read_yaml(config_path)
 
-# Lit config.yml (paramètres du projet, versionné) et config_local.yml
-# (paramètres personnels comme l'adresse e-mail, jamais versionné).
-lire_config <- function() {
-  chemin <- here::here("config.yml")
-  if (!file.exists(chemin)) {
-    cli::cli_abort("Le fichier {.file config.yml} est introuvable à la racine du projet.")
-  }
-  config <- yaml::read_yaml(chemin)
-  chemin_local <- here::here("config_local.yml")
-  if (file.exists(chemin_local)) {
-    config <- utils::modifyList(config, yaml::read_yaml(chemin_local) %||% list())
+  local_path <- here::here("config_local.yml")
+  if (file_exists(local_path)) {
+    local_config <- yaml::read_yaml(local_path) %||% list()
+    config <- utils::modifyList(config, local_config)
   }
   config
 }
 
-# Adresse e-mail pour Unpaywall : lue dans config_local.yml, sinon demandée
-# une fois dans la console puis enregistrée dans config_local.yml.
-obtenir_email_unpaywall <- function(config) {
-  email <- config$email_unpaywall %||% Sys.getenv("UNPAYWALL_EMAIL")
-  if (nzchar(email)) return(email)
-  if (!interactive()) return("")
+# The e-mail address required by Unpaywall: read from config_local.yml, or
+# asked once in the console and then saved in config_local.yml.
+get_unpaywall_email <- function(config) {
+  email <- config$unpaywall_email %||% Sys.getenv("UNPAYWALL_EMAIL")
+  if (nzchar(email) || !interactive()) {
+    return(email)
+  }
 
-  cli::cli_alert_info(
-    "Unpaywall (recherche de PDF en accès libre) demande une adresse e-mail."
-  )
-  email <- trimws(readline("Votre adresse e-mail (laissez vide pour ne pas utiliser Unpaywall) : "))
+  cli_alert_info("Unpaywall (open-access PDF search) needs an e-mail address.")
+  email <- readline("Your e-mail (leave empty to skip Unpaywall): ") |>
+    str_trim()
   if (nzchar(email)) {
-    chemin_local <- here::here("config_local.yml")
-    local <- if (file.exists(chemin_local)) yaml::read_yaml(chemin_local) else list()
-    local$email_unpaywall <- email
-    yaml::write_yaml(local, chemin_local)
-    cli::cli_alert_success("Adresse enregistrée dans {.file config_local.yml} (non versionné).")
+    local_path <- here::here("config_local.yml")
+    local_config <- list()
+    if (file_exists(local_path)) {
+      local_config <- yaml::read_yaml(local_path)
+    }
+    local_config$unpaywall_email <- email
+    yaml::write_yaml(local_config, local_path)
+    cli_alert_success("Saved in {.file config_local.yml} (not versioned).")
   }
   email
 }
 
-# Requête HTTP commune : identifiant de l'outil, délai, nouvelles tentatives
-# en cas d'erreur passagère du serveur (Europe PMC renvoie parfois 500/502).
-requete <- function(url, delai = 60, essais = 3) {
+# Web requests ----------------------------------------------------------------
+
+# Server answers worth retrying: too many requests, temporary server errors.
+is_transient_error <- function(response) {
+  httr2::resp_status(response) %in% c(429, 500, 502, 503, 504)
+}
+
+# A request that identifies the tool, gives up after `timeout` seconds and
+# retries on temporary server errors (Europe PMC sometimes answers 500 or 502).
+build_request <- function(url, timeout = 60, max_tries = 3) {
   httr2::request(url) |>
-    httr2::req_user_agent("ai-literature (R; revue de litterature, usage academique)") |>
-    httr2::req_timeout(delai) |>
+    httr2::req_user_agent("ai-literature (R; academic literature review)") |>
+    httr2::req_timeout(timeout) |>
     httr2::req_retry(
-      max_tries = essais,
-      is_transient = function(r) httr2::resp_status(r) %in% c(429, 500, 502, 503, 504),
+      max_tries = max_tries,
+      is_transient = is_transient_error,
       retry_on_failure = TRUE
     ) |>
-    httr2::req_error(is_error = function(r) FALSE)
+    httr2::req_error(is_error = \(response) FALSE)
 }
 
-# Exécute une requête sans jamais arrêter le script : renvoie NULL en cas
-# d'échec réseau ou de statut HTTP différent de 200.
-executer <- function(req) {
-  resp <- tryCatch(httr2::req_perform(req), error = function(e) NULL)
-  if (is.null(resp) || httr2::resp_status(resp) != 200) return(NULL)
-  resp
+# Sends a request without ever stopping the script: returns NULL when the
+# network fails or the server does not answer "200 OK".
+perform_safely <- function(request) {
+  response <- tryCatch(httr2::req_perform(request), error = \(e) NULL)
+  if (is.null(response) || httr2::resp_status(response) != 200) {
+    return(NULL)
+  }
+  response
 }
 
-# Écrit un tableau Excel simple, en-tête en gras, colonnes de largeur lisible.
-# Les colonnes nommées dans « liens » (adresses web) deviennent cliquables.
-ecrire_excel <- function(donnees, chemin, onglet = "Feuille1", liens = character()) {
-  wb <- openxlsx2::wb_workbook()
-  wb <- openxlsx2::wb_add_worksheet(wb, onglet)
-  wb <- openxlsx2::wb_add_data(wb, x = donnees, na.strings = "")
-  for (col in liens) {
-    j <- match(col, names(donnees))
-    for (i in which(!is.na(donnees[[col]]) & nzchar(donnees[[col]]))) {
-      url <- gsub('"', '""', donnees[[col]][i])
-      wb <- openxlsx2::wb_add_formula(
-        wb, x = paste0('HYPERLINK("', url, '", "', url, '")'),
-        dims = openxlsx2::wb_dims(x = donnees, rows = i, cols = j)
-      )
-      wb <- openxlsx2::wb_add_font(
-        wb, dims = openxlsx2::wb_dims(x = donnees, rows = i, cols = j),
-        color = openxlsx2::wb_color("blue"), underline = "single"
-      )
+# Downloads a file and returns its raw content, or NULL on failure.
+download_raw <- function(url, timeout = 120) {
+  response <- build_request(url, timeout = timeout) |>
+    perform_safely()
+  if (is.null(response)) {
+    return(NULL)
+  }
+  httr2::resp_body_raw(response)
+}
+
+# Excel output ----------------------------------------------------------------
+
+# Writes a simple Excel table: bold header, readable column widths, first row
+# frozen. Columns listed in `link_columns` (web addresses) become clickable.
+write_excel <- function(data, path, sheet = "Sheet1",
+                        link_columns = character()) {
+  workbook <- openxlsx2::wb_workbook() |>
+    openxlsx2::wb_add_worksheet(sheet) |>
+    openxlsx2::wb_add_data(x = data, na.strings = "")
+
+  for (column in link_columns) {
+    col_index <- match(column, names(data))
+    for (row_index in which(!is.na(data[[column]]))) {
+      cell <- openxlsx2::wb_dims(x = data, rows = row_index, cols = col_index)
+      url <- data[[column]][row_index]
+      workbook <- add_link(workbook, url = url, cell = cell)
     }
   }
-  wb <- openxlsx2::wb_add_font(wb, dims = openxlsx2::wb_dims(x = donnees, select = "col_names"), bold = TRUE)
-  wb <- openxlsx2::wb_set_col_widths(wb, cols = seq_along(donnees), widths = "auto")
-  wb <- openxlsx2::wb_freeze_pane(wb, first_row = TRUE)
-  openxlsx2::wb_save(wb, chemin, overwrite = TRUE)
-  invisible(chemin)
+
+  header <- openxlsx2::wb_dims(x = data, select = "col_names")
+  workbook |>
+    openxlsx2::wb_add_font(dims = header, bold = TRUE) |>
+    openxlsx2::wb_set_col_widths(cols = seq_along(data), widths = "auto") |>
+    openxlsx2::wb_freeze_pane(first_row = TRUE) |>
+    openxlsx2::wb_save(path, overwrite = TRUE)
+  invisible(path)
+}
+
+# Turns a cell into a clickable link (blue, underlined).
+add_link <- function(workbook, url, cell) {
+  formula <- str_c('HYPERLINK("', url, '", "', url, '")')
+  workbook |>
+    openxlsx2::wb_add_formula(x = formula, dims = cell) |>
+    openxlsx2::wb_add_font(
+      dims = cell,
+      color = openxlsx2::wb_color("blue"),
+      underline = "single"
+    )
 }

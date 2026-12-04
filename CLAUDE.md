@@ -17,7 +17,7 @@ L'outil doit être **générique** : il sera appliqué à toutes les familles de
 
 ## Utilisateurs
 
-Des étudiants sans notion de programmation. Ils savent ouvrir le projet dans Positron ou RStudio et lancer un script. Tout doit donc passer par des scripts numérotés à lancer dans l'ordre, avec des messages clairs en français dans la console (package `cli`) qui disent quoi faire ensuite. Pas de fonction à appeler avec des arguments compliqués.
+Des étudiants sans notion de programmation. Ils savent ouvrir le projet dans Positron ou RStudio et lancer un script. Tout doit donc passer par des scripts numérotés à lancer dans l'ordre, avec des messages clairs en anglais dans la console (package `cli`) qui disent quoi faire ensuite. Pas de fonction à appeler avec des arguments compliqués.
 
 ## Premier test
 
@@ -39,7 +39,7 @@ Les 9 articles du premier bloc de l'onglet `abstract-selected` de `data/list_ver
 
 Export PubMed tel quel (colonnes PMID, Title, Authors, Citation, First Author, Journal/Book, Publication Year, PMCID, DOI…), **sur un seul onglet**, avec deux colonnes ajoutées :
 
-- `inclus` : oui / non ;
+- `included` : yes / no (les scripts acceptent aussi oui / non) ;
 - `theme` : optionnelle, sert à regrouper les articles en sections dans le tableau de synthèse.
 
 Prévoir une fonction qui convertit l'ancien format (`list_veronica.xlsx`) vers ce format pour le test.
@@ -50,10 +50,10 @@ Trois étapes. Seule l'étape 2 dépend de l'outil d'IA utilisé.
 
 ### Étape 1 : récupération des textes
 
-1. Pour chaque article inclus, chercher le texte intégral en accès libre : Europe PMC à partir du PMID/PMCID (le XML JATS est préférable au PDF pour lire les tableaux), puis Unpaywall à partir du DOI (demande une adresse e-mail en paramètre).
+1. Pour chaque article inclus, chercher le texte intégral en accès libre : Europe PMC à partir du PMID/PMCID (le XML JATS est préférable au PDF pour lire les tableaux), puis Unpaywall à partir du DOI (demande une adresse e-mail en paramètre, stockée dans `config_local.yml`, non versionné). Europe PMC étant souvent en panne, NCBI PMC (E-utilities) et le jeu de données ouvert PMC sur AWS servent de sources de secours. Unpaywall : seulement les versions publiées ou acceptées, jamais une prépublication.
 2. Récupérer aussi les **suppléments** (décision : toujours inclus, car beaucoup d'estimations par sexe, trimestre ou modèle secondaire ne sont que là). Europe PMC expose les fichiers supplémentaires des articles en accès libre.
 3. Ranger les fichiers dans `pdf/` avec un nommage fixe : `<PMID>.pdf` (ou `.xml`), `<PMID>_supp1.pdf`, `<PMID>_supp2.xlsx`…
-4. Pour ce qui n'a pas pu être récupéré, écrire `a_recuperer.xlsx` : PMID, premier auteur, année, titre, lien DOI cliquable, nom de fichier attendu, dossier de destination, ce qui manque (article / suppléments). L'étudiant les télécharge à la main via l'accès institutionnel.
+4. Pour ce qui n'a pas pu être récupéré, écrire `to_fetch.xlsx` : PMID, premier auteur, année, titre, lien DOI cliquable, nom de fichier attendu, dossier de destination, ce qui manque (article / suppléments). L'étudiant les télécharge à la main via l'accès institutionnel.
 5. Une fonction de vérification indique ce qui manque encore avant de passer à l'étape 2.
 6. Les suppléments en Word ou Excel doivent être convertis ou lus de façon à ce que l'étape 2 puisse les exploiter.
 
@@ -128,15 +128,18 @@ Au minimum :
 
 ## Conventions du projet
 
-- Structure en « research compendium » : `data/` (entrées), `pdf/` (textes intégraux, jamais versionnés car soumis au droit d'auteur), `extraction/` (instructions et schéma), `extractions/` (JSON), `outputs/` (Excel, rapports, protocoles archivés), `R/` (fonctions), scripts numérotés à la racine (`01_recuperer_textes.R`…).
-- Chemins relatifs avec `here`. Dépendances limitées et courantes (`httr2`, `readxl`, `openxlsx2` ou `writexl`, `jsonlite`, `cli`, `here`, `yaml`). Envisager `renv` pour la reproductibilité.
+- Structure en « research compendium » : `data/` (entrées), `pdf/` (textes intégraux, jamais versionnés car soumis au droit d'auteur), `extraction/` (instructions et schéma), `extractions/` (JSON), `outputs/` (Excel, rapports, protocoles archivés), `R/` (fonctions), scripts numérotés à la racine (`01_fetch_texts.R`…), scripts ponctuels dans `tools/`.
+- **Langue (décision MR, 4 décembre 2026)** : tout en anglais (noms de fichiers, d'objets et de colonnes, commentaires, messages console, README). Ce fichier CLAUDE.md reste en français.
+- **Style (décision MR, 4 décembre 2026)** : syntaxe et guide de style tidyverse autant que possible (pipe natif `|>`, `dplyr`, `purrr`, `stringr`, `fs`, fonctions anonymes `\(x)`, lignes de 80 caractères au plus, vérifié avec `lintr`). Le code doit être facile à lire par un humain : petites fonctions aux noms explicites, commentaires qui expliquent le pourquoi.
+- `R/setup.R` vérifie les paquets, charge les paquets tidyverse et source les autres fichiers de `R/` ; chaque script commence par `source(here::here("R", "setup.R"))`.
+- Chemins relatifs avec `here`. Dépendances courantes : tidyverse (`dplyr`, `purrr`, `readr`, `stringr`, `tibble`), `fs`, `httr2`, `readxl`, `openxlsx2` (+ `zip`), `xml2`, `jsonlite`, `cli`, `here`, `yaml`. Envisager `renv` pour la reproductibilité.
 - MR travaille dans Positron ; l'équipe utilise surtout RStudio. Les deux doivent marcher.
-- Un `README.md` en français pour les étudiants : ce qu'il faut installer, puis les étapes dans l'ordre.
+- Un `README.md` en anglais pour les étudiants : ce qu'il faut installer, puis les étapes dans l'ordre.
 
 ## Ordre de travail suggéré
 
-1. Structure du projet, `.gitignore`, README minimal.
-2. Conversion de la liste d'entrée et script de récupération (étape 1), testé sur les 9 articles.
+1. Structure du projet, `.gitignore`, README minimal. (fait)
+2. Conversion de la liste d'entrée et script de récupération (étape 1), testé sur les 9 articles. (fait)
 3. `extraction/schema.json` et `extraction/instructions.md`, puis extraction d'un seul article avec Claude Code et revue du résultat avec MR.
 4. Script d'assemblage et contrôles (étape 3).
 5. Extraction des 9 articles, comparaison avec une vérification manuelle sur quelques valeurs.

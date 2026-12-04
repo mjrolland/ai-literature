@@ -1,72 +1,72 @@
-# ai-literature : extraction assistée par IA pour revues de littérature
+# ai-literature: AI-assisted data extraction for literature reviews
 
-À partir d'une liste d'articles exportée de PubMed, ce projet récupère les textes intégraux, en extrait les informations avec une IA, puis produit un fichier Excel prêt pour une méta-analyse dans R.
+Starting from a list of articles exported from PubMed, this project fetches the full texts, extracts their content with an AI model, and produces an Excel file ready for a meta-analysis in R.
 
-Le travail se fait en lançant des scripts numérotés, dans l'ordre. Chaque script dit dans la console ce qu'il a fait et ce qu'il faut faire ensuite.
+You work by running numbered scripts, in order. Each script says in the console what it did and what to do next.
 
-> **État actuel** : l'étape 1 (récupération des textes) est prête. L'extraction (étape 2) et l'assemblage du fichier Excel (étape 3) sont en cours de construction.
+> **Current status**: step 1 (fetching the texts) is ready. Extraction (step 2) and building the Excel file (step 3) are under construction.
 
-## Avant de commencer (une seule fois)
+## Before you start (once)
 
-1. Installez [R](https://cran.r-project.org/) puis [RStudio](https://posit.co/download/rstudio-desktop/) ou [Positron](https://positron.posit.co/).
-2. Ouvrez le projet :
-   - RStudio : double-cliquez sur `ai-literature.Rproj` ;
-   - Positron : *File > Open Folder…* et choisissez le dossier `ai-literature`.
-3. Ouvrez le script `00_installer_paquets.R` et lancez-le (bouton **Source** dans RStudio, **Run** dans Positron).
+1. Install [R](https://cran.r-project.org/), then [RStudio](https://posit.co/download/rstudio-desktop/) or [Positron](https://positron.posit.co/).
+2. Open the project:
+   - RStudio: double-click `ai-literature.Rproj`;
+   - Positron: *File > Open Folder…* and choose the `ai-literature` folder.
+3. Open `00_install_packages.R` and run it (**Source** button in RStudio, **Run** in Positron).
 
-## Préparer la liste d'articles
+## Preparing the article list
 
-La liste est un fichier Excel placé dans `data/` :
+The list is an Excel file in `data/`:
 
-- l'export PubMed tel quel (colonnes PMID, Title, Authors, First Author, Publication Year, PMCID, DOI…), **sur un seul onglet** ;
-- avec deux colonnes ajoutées à la main :
-  - `inclus` : `oui` ou `non` ;
-  - `theme` (facultative) : sert à regrouper les articles en sections dans le tableau de synthèse.
+- the PubMed export as it is (columns PMID, Title, Authors, First Author, Publication Year, PMCID, DOI…), **on a single sheet**;
+- with two columns added by hand:
+  - `included`: `yes` or `no`;
+  - `theme` (optional): groups the articles into sections in the summary table.
 
-Indiquez ensuite le nom du fichier dans `config.yml`, à la ligne `liste_articles:`.
+Then write the file name in `config.yml`, on the `article_list:` line.
 
-## Étape 1 : récupérer les textes
+## Step 1: fetching the texts
 
-1. Lancez **`01_recuperer_textes.R`**.
-   - La première fois, il vous demande votre adresse e-mail : le service Unpaywall, qui trouve les PDF en accès libre, l'exige. Elle est enregistrée dans `config_local.yml`, qui reste sur votre ordinateur. Laissez vide pour vous passer d'Unpaywall.
-   - Le script télécharge dans le dossier `pdf/` tout ce qui est en accès libre : texte intégral et suppléments.
-   - Il écrit **`a_recuperer.xlsx`** (à la racine du projet) : la liste de ce qu'il n'a pas pu télécharger.
-2. Ouvrez `a_recuperer.xlsx`. Pour chaque ligne :
-   - cliquez sur le lien DOI, en étant connecté à l'accès de votre institution (ou sur le lien PMC quand il y en a un) ;
-   - téléchargez ce qui est indiqué dans `ce_qui_manque` : l'article en PDF et/ou ses suppléments (*Supplementary material*, *Appendix A*…) ;
-   - **renommez** chaque fichier comme indiqué dans `fichiers_a_deposer` et mettez-le dans le dossier `pdf/` ;
-   - quand tous les suppléments de l'article sont dans `pdf/`, ou s'il n'y en a pas, écrivez `oui` dans la colonne `supplements_ok`.
-3. Enregistrez et **fermez** `a_recuperer.xlsx`, puis lancez **`02_verifier_textes.R`**. Il indique ce qui manque encore. Recommencez jusqu'à ce que tous les articles soient prêts.
+1. Run **`01_fetch_texts.R`**.
+   - The first time, it asks for your e-mail address: Unpaywall, the service that finds open-access PDFs, requires one. It is saved in `config_local.yml`, which stays on your computer. Leave it empty to skip Unpaywall.
+   - The script downloads everything that is open access (full texts and supplements) to the `pdf/` folder.
+   - It writes **`to_fetch.xlsx`** (at the project root): the list of what it could not download.
+2. Open `to_fetch.xlsx`. For each row:
+   - click the DOI link while logged in through your institution's access (or the PMC link when there is one);
+   - download what the `what_is_missing` column lists: the article as a PDF and/or its supplements (*Supplementary material*, *Appendix A*…);
+   - **rename** each file as shown in `files_to_add` and put it in the `pdf/` folder;
+   - once all the article's supplements are in `pdf/`, or if it has none, write `yes` in the `supplements_ok` column.
+3. Save and **close** `to_fetch.xlsx`, then run **`02_check_texts.R`**. It tells you what is still missing. Repeat until every article is ready.
 
-### Nommage des fichiers dans `pdf/`
+### File names in `pdf/`
 
-| Fichier | Nom à donner |
+| File | Name |
 |---|---|
-| Article | `<PMID>.pdf` (par exemple `38614325.pdf`) |
-| Suppléments | `<PMID>_supp1.pdf`, `<PMID>_supp2.xlsx`, `<PMID>_supp3.docx`…, numérotés dans l'ordre du site de l'éditeur |
+| Article | `<PMID>.pdf` (for example `38614325.pdf`) |
+| Supplements | `<PMID>_supp1.pdf`, `<PMID>_supp2.xlsx`, `<PMID>_supp3.docx`…, numbered in the order of the publisher's website |
 
-On garde l'extension d'origine. Les suppléments Word et Excel sont convertis automatiquement en texte (`<PMID>_supp2.xlsx.md`) pour l'extraction. Les anciens formats (`.doc`, `.ppt`) ne sont pas lus : enregistrez-les en PDF.
+Keep the original file extension. Word and Excel supplements are automatically converted to text (`<PMID>_supp2.xlsx.md`) for the extraction. Old formats (`.doc`, `.ppt`) cannot be read: save them as PDF.
 
-## Étapes suivantes
+## Next steps
 
-- **Étape 2 : extraction** par l'IA (à venir).
-- **Étape 3 : assemblage** du fichier Excel et contrôles qualité (à venir).
+- **Step 2: extraction** by the AI model (coming soon).
+- **Step 3: assembly** of the Excel file and quality checks (coming soon).
 
-## Ce qu'il ne faut pas faire
+## What not to do
 
-- Ne contournez pas les protections des sites d'éditeurs : téléchargez à la main via l'accès institutionnel.
-- Ne mettez jamais `ANTHROPIC_API_KEY` dans votre `.bashrc`, votre `.zshrc` ou vos variables d'environnement : Claude Code facturerait alors l'API au lieu d'utiliser l'abonnement.
-- Ne versionnez pas le dossier `pdf/` (les textes sont soumis au droit d'auteur) ; c'est déjà réglé dans `.gitignore`.
+- Do not try to get around publishers' protections: download by hand through your institution's access.
+- Never put `ANTHROPIC_API_KEY` in your `.bashrc`, `.zshrc` or environment variables: Claude Code would then bill the API instead of using the subscription.
+- Do not version the `pdf/` folder (the texts are copyrighted); `.gitignore` already takes care of it.
 
-## Organisation du projet
+## Project layout
 
-| Dossier ou fichier | Contenu |
+| Folder or file | Contents |
 |---|---|
-| `data/` | Listes d'articles (entrées) |
-| `pdf/` | Textes intégraux et suppléments (non versionné) |
-| `extraction/` | Consignes et schéma pour l'IA (étape 2, à venir) |
-| `extractions/` | Un fichier JSON par article extrait (étape 2) |
-| `outputs/` | Fichiers Excel, rapports (non versionné) |
-| `R/` | Fonctions utilisées par les scripts |
-| `outils/` | Scripts ponctuels (par exemple, conversion de l'ancien format de liste) |
-| `config.yml` | Paramètres du projet (fichier de la liste d'articles) |
+| `data/` | Article lists (inputs) |
+| `pdf/` | Full texts and supplements (not versioned) |
+| `extraction/` | Instructions and schema for the AI model (step 2, coming soon) |
+| `extractions/` | One JSON file per extracted article (step 2) |
+| `outputs/` | Excel files, reports (not versioned) |
+| `R/` | Functions used by the scripts (`setup.R` loads everything) |
+| `tools/` | One-off scripts (for example, converting the old list format) |
+| `config.yml` | Project settings (which article list to use) |
