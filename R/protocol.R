@@ -116,7 +116,20 @@ set_protocol <- function() {
 
   yaml::write_yaml(protocol, protocol_path())
   archive_protocol()
+  report_next_extraction()
   invisible(protocol)
+}
+
+# The extraction is the only step that is not an R script: say how to run it.
+report_next_extraction <- function() {
+  cli_alert_success("Protocol saved in {.file protocol.yml}.")
+  cli_text("Next, extract the articles with Claude Code:")
+  cli_ol(c(
+    "Open the {.strong Terminal} tab (not the Console).",
+    "Type {.code claude} and press Enter.",
+    "Type {.code /extract} and press Enter.",
+    "When it is done, run {.file 04_build_tables.R}."
+  ))
 }
 
 # Saves a dated copy of protocol.yml in outputs/, to keep track of the
@@ -158,7 +171,7 @@ show_protocol <- function(protocol = read_protocol()) {
     "Main outcome: {protocol$main_outcome}",
     "Outcomes to extract: {outcome_scopes[[protocol$outcome_scope]]}"
   ))
-  if (!is.null(protocol$outcome_scope_detail)) {
+  if (nzchar(protocol$outcome_scope_detail %||% "")) {
     cli_text("Detail: {protocol$outcome_scope_detail}")
   }
 }

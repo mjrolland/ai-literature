@@ -226,7 +226,13 @@ study_label <- function(pmid, extractions, articles) {
 assemble_tables <- function(articles) {
   extractions <- read_extractions()
   if (length(extractions) == 0) {
-    cli_abort("No extraction found in {.file ai_results/}: run step 2.")
+    cli_abort(c(
+      "No extraction found in {.file ai_results/}.",
+      "i" = paste(
+        "Extract the articles first: in the Terminal tab (not the",
+        "Console), type {.code claude}, then {.code /extract}."
+      )
+    ))
   }
   unlisted <- setdiff(names(extractions), articles$pmid)
   if (length(unlisted) > 0) {

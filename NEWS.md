@@ -1,3 +1,12 @@
+# papertab 0.2.1
+
+* `set_protocol()` ends by saying how to run the extraction in Claude Code
+  (Terminal tab, `claude`, then `/extract`).
+* `build_tables()` without any extraction now says how to run it.
+* The tutorial explains how to log in to Claude Code with a subscription,
+  how to check the account with `/status`, and to restart R after an
+  update.
+
 # papertab 0.2.0
 
 * `init_review()` replaces `create_review()`. Create the review folder
