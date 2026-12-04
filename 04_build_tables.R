@@ -3,7 +3,7 @@
 # =============================================================================
 # Click "Source" (RStudio) or "Run" (Positron) to run this script.
 #
-# Run it after the extraction (step 2). It reads every extractions/<PMID>.json
+# Run it after the extraction (step 2). It reads every ai_results/<PMID>.json
 # and writes one Excel file in outputs/ with these sheets:
 #   alerts                  what to check before using the tables
 #   summary                 one row per article

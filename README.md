@@ -55,10 +55,10 @@ In `pdf/`, files are named `<PMID>.pdf` (or `.xml`) for the article and `<PMID>_
    /extract
    ```
 
-   Claude reads `protocol.yml` and `extraction/instructions.md`, then processes every article in `pdf/` that has no extraction yet. It writes one file per article, `extractions/<PMID>.json`, and checks each one against `extraction/schema.json`. To process only some articles, type `/extract 42019669 38614325`.
+   Claude reads `protocol.yml` and `ai_instructions/instructions.md`, then processes every article in `pdf/` that has no extraction yet. It writes one file per article, `ai_results/<PMID>.json`, and checks each one against `ai_instructions/schema.json`. To process only some articles, type `/extract 42019669 38614325`.
 3. **Check by hand** what Claude lists as "to check first" at the end.
 
-To re-extract an article, delete its file in `extractions/` and run `/extract` again.
+To re-extract an article, delete its file in `ai_results/` and run `/extract` again.
 
 ## Step 3: the tables
 
@@ -89,9 +89,9 @@ Run `04_build_tables.R`. It reads every extraction and writes
 | `data/` | Article lists (inputs) |
 | `downloads/` | Files downloaded by hand, as they are (not versioned) |
 | `pdf/` | Full texts and supplements, standard names (not versioned) |
-| `extraction/` | Instructions and schema for the AI model (step 2) |
+| `ai_instructions/` | Instructions and schema for the AI model (step 2) |
 | `protocol.yml` | Scope choices of the review (written by `03_set_protocol.R`) |
-| `extractions/` | One JSON file per extracted article (step 2) |
+| `ai_results/` | One JSON file per extracted article (step 2) |
 | `outputs/` | Excel files, reports (not versioned) |
 | `R/` | Functions used by the scripts (`setup.R` loads everything) |
 | `tools/` | One-off scripts (for example, converting the old list format) |

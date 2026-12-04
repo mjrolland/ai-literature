@@ -1,4 +1,4 @@
-# Validates extraction files against extraction/schema.json.
+# Validates extraction files against ai_instructions/schema.json.
 # Used by the /extract command of Claude Code, from the terminal:
 #   Rscript tools/validate_extraction.R           (all extractions)
 #   Rscript tools/validate_extraction.R 42019669  (one or more PMIDs)

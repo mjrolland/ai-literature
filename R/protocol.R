@@ -99,9 +99,15 @@ set_protocol <- function() {
 }
 
 # Saves a dated copy of protocol.yml in outputs/, to keep track of the
-# choices used at each run.
+# choices used at each run. No new copy when the protocol has not changed
+# since the last one.
 archive_protocol <- function() {
   dir_create(outputs_dir())
+  archives <- dir_ls(outputs_dir(), glob = "*/protocol_*.yml")
+  latest <- tail(sort(archives), 1)
+  if (length(latest) == 1 && same_content(latest, protocol_path())) {
+    return(invisible(latest))
+  }
   stamp <- format(Sys.time(), "%Y%m%d-%H%M%S")
   archive_path <- path(outputs_dir(), str_c("protocol_", stamp, ".yml"))
   file_copy(protocol_path(), archive_path)

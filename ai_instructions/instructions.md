@@ -1,8 +1,8 @@
 # Extraction instructions
 
 These instructions tell an AI model (Claude Code now, the Anthropic API from R
-later) how to extract one article into `extractions/<PMID>.json`. The output
-must be valid against `extraction/schema.json`. The review's scope choices are
+later) how to extract one article into `ai_results/<PMID>.json`. The output
+must be valid against `ai_instructions/schema.json`. The review's scope choices are
 in `protocol.yml` at the project root: read it first.
 
 The estimates are used as **priors for Bayesian models**. An error in an
@@ -219,5 +219,5 @@ supplements. These values are used to convert estimates to a common scale.
 - Check every estimate against its source once more: sign, decimals, CI order,
   window, subgroup, scale.
 - `ci_low <= estimate <= ci_high`; OR/RR and their bounds are positive.
-- The JSON must be valid against `extraction/schema.json`. Validate with:
+- The JSON must be valid against `ai_instructions/schema.json`. Validate with:
   `Rscript tools/validate_extraction.R <PMID>`.

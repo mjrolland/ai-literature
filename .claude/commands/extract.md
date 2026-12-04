@@ -1,5 +1,5 @@
 ---
-description: Extract every article in pdf/ that has no extractions/<PMID>.json yet
+description: Extract every article in pdf/ that has no ai_results/<PMID>.json yet
 argument-hint: "[PMID ...] (optional: only these articles)"
 ---
 
@@ -15,10 +15,10 @@ the full path, e.g. `"C:/Program Files/R/R-<version>/bin/Rscript.exe"`
 2. For each PMID, launch one subagent (general-purpose); several can run at
    the same time, each on its own article. Give it this task,
    with the Rscript command that works on this computer:
-   "Read `protocol.yml` and `extraction/instructions.md`, then extract
+   "Read `protocol.yml` and `ai_instructions/instructions.md`, then extract
    article <PMID> from its files in `pdf/` (`<PMID>.*` and `<PMID>_supp*`;
-   see `pdf/text_status.csv`) into `extractions/<PMID>.json`, valid against
-   `extraction/schema.json`. Read PDFs with the Read tool (pages parameter,
+   see `pdf/text_status.csv`) into `ai_results/<PMID>.json`, valid against
+   `ai_instructions/schema.json`. Read PDFs with the Read tool (pages parameter,
    20 pages at a time); if it cannot render them, extract their text with
    the R package pdftools (`pdf_text()`) and read tables with extra care,
    since columns may be misaligned. Read Markdown copies of Word/Excel supplements directly,
@@ -32,4 +32,4 @@ the full path, e.g. `"C:/Program Files/R/R-<version>/bin/Rscript.exe"`
    distributions, and **every alert, explicitly** (do not only point to the
    files). End with the next step: run `04_build_tables.R`.
 
-Do not modify files in `pdf/`, `extraction/` or `R/`.
+Do not modify files in `pdf/`, `ai_instructions/` or `R/`.

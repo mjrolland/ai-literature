@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Extraction of one article",
-  "description": "Everything extracted from one article and its supplements. Read extraction/instructions.md for the meaning of each field.",
+  "description": "Everything extracted from one article and its supplements. Read ai_instructions/instructions.md for the meaning of each field.",
   "type": "object",
   "additionalProperties": false,
   "required": [

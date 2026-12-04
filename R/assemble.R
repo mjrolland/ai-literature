@@ -1,4 +1,4 @@
-# Step 3: reads every extraction (extractions/<PMID>.json), builds the tables
+# Step 3: reads every extraction (ai_results/<PMID>.json), builds the tables
 # of the output Excel file and runs the quality checks. Problems found by the
 # checks and alerts written during the extraction are shown in the console
 # and in the first sheet of the Excel file.
@@ -6,7 +6,7 @@
 # Reading the extractions -----------------------------------------------------
 
 read_extractions <- function() {
-  files <- dir_ls(extractions_dir(), glob = "*.json")
+  files <- dir_ls(ai_results_dir(), glob = "*.json")
   files |>
     map(\(file) jsonlite::read_json(file, simplifyVector = FALSE)) |>
     set_names(path_ext_remove(path_file(files))) |>
@@ -226,7 +226,7 @@ study_label <- function(pmid, extractions, articles) {
 build_tables <- function(articles) {
   extractions <- read_extractions()
   if (length(extractions) == 0) {
-    cli_abort("No extraction found in {.file extractions/}: run step 2.")
+    cli_abort("No extraction found in {.file ai_results/}: run step 2.")
   }
   unlisted <- setdiff(names(extractions), articles$pmid)
   if (length(unlisted) > 0) {

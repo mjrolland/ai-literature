@@ -64,9 +64,9 @@ Les éditeurs bloquent souvent les téléchargements automatisés : ne pas conto
 - **Phase actuelle (test) : Claude Code sur l'abonnement de MR**, sans coût supplémentaire. MR ne veut pas payer d'API à ce stade.
 - **Phase suivante : API Anthropic depuis R** avec le package `ellmer` (sortie structurée selon le schéma), quand le labo financera.
 - Pour que le passage de l'une à l'autre ne demande que de remplacer cette étape, tout ce qui définit l'extraction vit dans des fichiers du projet, lus par les deux :
-  - `extraction/instructions.md` : consignes d'extraction (en anglais pour le contenu extrait) ;
-  - `extraction/schema.json` : schéma JSON de la sortie ;
-  - sortie : un fichier `extractions/<PMID>.json` par article, valide selon le schéma.
+  - `ai_instructions/instructions.md` : consignes d'extraction (en anglais pour le contenu extrait) ;
+  - `ai_instructions/schema.json` : schéma JSON de la sortie ;
+  - sortie : un fichier `ai_results/<PMID>.json` par article, valide selon le schéma.
 - Avec Claude Code, l'étudiant lance une commande simple dans le terminal (une commande slash du projet ou une consigne courte documentée dans le README) qui traite tous les articles présents dans `pdf/` et pas encore extraits.
 - Attention : ne jamais définir `ANTHROPIC_API_KEY` dans l'environnement du shell (`.zshrc`, `.bashrc`), sinon Claude Code facture l'API au lieu d'utiliser l'abonnement. Pour la phase API, la clé ira dans `~/.Renviron`, lu seulement par R.
 
@@ -128,7 +128,7 @@ Au minimum :
 
 ## Conventions du projet
 
-- Structure en « research compendium » : `data/` (entrées), `pdf/` (textes intégraux, jamais versionnés car soumis au droit d'auteur), `extraction/` (instructions et schéma), `extractions/` (JSON), `outputs/` (Excel, rapports, protocoles archivés), `R/` (fonctions), scripts numérotés à la racine (`01_fetch_texts.R`…), scripts ponctuels dans `tools/`.
+- Structure en « research compendium » : `data/` (entrées), `pdf/` (textes intégraux, jamais versionnés car soumis au droit d'auteur), `ai_instructions/` (instructions et schéma), `ai_results/` (JSON), `outputs/` (Excel, rapports, protocoles archivés), `R/` (fonctions), scripts numérotés à la racine (`01_fetch_texts.R`…), scripts ponctuels dans `tools/`.
 - **Langue (décision MR, 4 décembre 2026)** : tout en anglais (noms de fichiers, d'objets et de colonnes, commentaires, messages console, README). Ce fichier CLAUDE.md reste en français.
 - **Style (décision MR, 4 décembre 2026)** : syntaxe et guide de style tidyverse autant que possible (pipe natif `|>`, `dplyr`, `purrr`, `stringr`, `fs`, fonctions anonymes `\(x)`, lignes de 80 caractères au plus, vérifié avec `lintr`). Le code doit être facile à lire par un humain : petites fonctions aux noms explicites, commentaires qui expliquent le pourquoi.
 - `R/setup.R` vérifie les paquets, charge les paquets tidyverse et source les autres fichiers de `R/` ; chaque script commence par `source(here::here("R", "setup.R"))`.
@@ -140,7 +140,7 @@ Au minimum :
 
 1. Structure du projet, `.gitignore`, README minimal. (fait)
 2. Conversion de la liste d'entrée et script de récupération (étape 1), testé sur les 9 articles. (fait)
-3. `extraction/schema.json` et `extraction/instructions.md`, puis extraction d'un seul article avec Claude Code et revue du résultat avec MR. (en cours : protocole `03_set_protocol.R` / `protocol.yml`, schéma, consignes, commande `/extract` (`.claude/commands/extract.md`), validation `tools/validate_extraction.R` ; Puvvula 42019669 extrait, en attente de relecture par MR)
+3. `ai_instructions/schema.json` et `ai_instructions/instructions.md`, puis extraction d'un seul article avec Claude Code et revue du résultat avec MR. (en cours : protocole `03_set_protocol.R` / `protocol.yml`, schéma, consignes, commande `/extract` (`.claude/commands/extract.md`), validation `tools/validate_extraction.R` ; Puvvula 42019669 extrait, en attente de relecture par MR)
 4. Script d'assemblage et contrôles (étape 3). (fait : `04_build_tables.R`, `R/assemble.R`)
 
 **Décision MR (4 décembre 2026) : les alertes sont montrées explicitement.** Tout ce que l'utilisateur doit savoir (issue hors protocole, manuscrit auteur seulement, incohérences, fichiers manquants…) va dans `extraction.alerts` du JSON, et s'affiche dans la console (`04_build_tables.R`, résumé final de `/extract`) et dans le premier onglet de l'Excel, pas seulement dans un rapport. Cas limites : faire au mieux tant que c'est expliqué. Les alertes restent génériques (valables pour toute famille d'expositions et toute issue).

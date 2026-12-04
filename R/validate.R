@@ -1,18 +1,18 @@
-# Checks that the extraction files (extractions/<PMID>.json) are valid
-# against extraction/schema.json, and runs a few simple checks on the values
-# that a schema cannot express (CI order, positive ratios).
+# Checks that the extraction files (ai_results/<PMID>.json) are valid against
+# ai_instructions/schema.json, and runs a few simple checks on the values that
+# a schema cannot express (CI order, positive ratios).
 
-extractions_dir <- function() here::here("extractions")
+ai_results_dir <- function() here::here("ai_results")
 
-schema_path <- function() here::here("extraction", "schema.json")
+schema_path <- function() here::here("ai_instructions", "schema.json")
 
 extraction_path <- function(pmid) {
-  path(extractions_dir(), str_c(pmid, ".json"))
+  path(ai_results_dir(), str_c(pmid, ".json"))
 }
 
 # PMIDs that have a text in pdf/ but no extraction yet
 pmids_to_extract <- function() {
-  extracted <- extractions_dir() |>
+  extracted <- ai_results_dir() |>
     dir_ls(glob = "*.json") |>
     path_file() |>
     path_ext_remove()
@@ -71,7 +71,7 @@ estimate_problems <- function(estimate, i) {
 # console. Returns TRUE when everything is valid.
 validate_extractions <- function(pmids = NULL) {
   files <- if (is.null(pmids)) {
-    dir_ls(extractions_dir(), glob = "*.json")
+    dir_ls(ai_results_dir(), glob = "*.json")
   } else {
     extraction_path(pmids)
   }
